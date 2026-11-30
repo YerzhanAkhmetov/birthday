@@ -1,5 +1,5 @@
 # Dependabot (решение 26): раз в неделю — pull request с обновлениями зависимостей.
-# npm (фронт web/) добавим на шаге 6, когда появится package.json.
+# gomod — Go, github-actions — блоки CI, npm — фронт web/ (pnpm-lock.yaml Dependabot понимает как npm).
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -14,3 +14,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      web-deps:
+        patterns: ["*"]
