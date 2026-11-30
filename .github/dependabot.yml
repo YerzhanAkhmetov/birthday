@@ -1,5 +1,6 @@
 # Dependabot (решение 26): раз в неделю — pull request с обновлениями зависимостей.
 # gomod — Go, github-actions — блоки CI, npm — фронт web/ (pnpm-lock.yaml Dependabot понимает как npm).
+# Каждый тип — одним PR на группу.
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -14,6 +15,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
 
   - package-ecosystem: npm
     directory: /web
@@ -22,3 +26,8 @@ updates:
     groups:
       web-deps:
         patterns: ["*"]
+    ignore:
+      # TypeScript 7 не поддерживает vue-tsc 3.x (сборка падает: ERR_PACKAGE_PATH_NOT_EXPORTED, PR #6).
+      # Убрать, когда vue-tsc начнёт поддерживать TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
