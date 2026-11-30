@@ -101,6 +101,22 @@ func (h *Auth) ChangePassword(ctx context.Context, req *proto.AuthChangePassword
 	return &emptypb.Empty{}, nil
 }
 
+// PasswordReset — «Забыли пароль?»: код в Telegram (только админу). Ответ всегда пустой.
+func (h *Auth) PasswordReset(ctx context.Context, req *proto.AuthPasswordResetReq) (*emptypb.Empty, error) {
+	if err := h.usecase.PasswordReset(ctx, req.GetLogin()); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, nil
+}
+
+// PasswordResetConfirm — код + новый пароль. Cookie не ставим: дальше обычный вход.
+func (h *Auth) PasswordResetConfirm(ctx context.Context, req *proto.AuthPasswordResetConfirmReq) (*emptypb.Empty, error) {
+	if err := h.usecase.PasswordResetConfirm(ctx, req.GetLogin(), req.GetCode(), req.GetNewPassword()); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, nil
+}
+
 func setSession(ctx context.Context, tok string) error {
 	if err := grpc.SetHeader(ctx, metadata.Pairs(constant.MdSetSession, tok)); err != nil {
 		return fmt.Errorf("grpc.SetHeader: %w", err)

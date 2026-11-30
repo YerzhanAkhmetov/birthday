@@ -1,7 +1,7 @@
 <!-- Вход — разметка и классы из макета (#login). -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import LoginArt from "../components/LoginArt.vue";
 import ThemeToggle from "../components/ThemeToggle.vue";
 import PasswordInput from "../components/PasswordInput.vue";
@@ -15,14 +15,15 @@ const POLL_MS = 2000;
 const WAIT_SEC = 5 * 60;
 
 const router = useRouter();
-const lgn = ref("");
+const route = useRoute();
+const lgn = ref(typeof route.query.login === "string" ? route.query.login : ""); // после «Пароль изменён»
 const pwd = ref("");
 const err = ref("");
 const busy = ref(false);
 const lgnEl = ref<HTMLInputElement>();
 const pwdEl = ref<InstanceType<typeof PasswordInput>>();
 
-onMounted(() => lgnEl.value?.focus());
+onMounted(() => (lgn.value ? pwdEl : lgnEl).value?.focus());
 
 const waitId = ref(""); // не пусто — экран «Подтвердите вход в Telegram»
 const left = ref(WAIT_SEC);
@@ -133,7 +134,10 @@ async function submit() {
           <div v-if="err" id="pwdErr" class="err-text" role="alert">{{ err }}</div>
         </div>
         <button class="btn btn-primary" style="width: 100%; min-height: 46px" type="submit" :disabled="busy">{{ busy ? "Входим…" : "Войти" }}</button>
-        <p class="note">Забыли пароль — администратор задаст новый.</p>
+        <p class="note">
+          <RouterLink class="name-btn" :to="{ name: 'reset', query: lgn.trim() ? { login: lgn.trim() } : {} }">Забыли пароль?</RouterLink>
+          Админу пришлём код в Telegram, остальным новый пароль задаёт администратор.
+        </p>
       </form>
     </div>
   </div>

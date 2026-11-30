@@ -310,6 +310,74 @@
         ]
       }
     },
+    "/api/auth/reset": {
+      "post": {
+        "summary": "«Забыли пароль?» (шаг 12а-1): код из 6 цифр в Telegram — только админу с привязанным Telegram.\nОтвет всегда пустой 200 (есть такой логин или нет, админ или нет) — по ответу ничего не узнать.\nОшибки: 400 (пустой логин), 429 too_many_attempts (с IP 10/мин; на логин 1/мин и 5/час).",
+        "operationId": "Auth_PasswordReset",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/birthday_v1AuthPasswordResetReq"
+            }
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/reset/confirm": {
+      "post": {
+        "summary": "Код из Telegram + новый пароль. Cookie не ставится: дальше обычный вход (админу — с «Это я»).\nВсе старые сессии выходят, блокировка входа по логину снимается.\nОшибки: 400 fields.code = invalid (неверный, просрочен, 5 попыток, уже использован),\nfields.new_password = too_short / too_common / …; 429 too_many_attempts.",
+        "operationId": "Auth_PasswordResetConfirm",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/birthday_v1AuthPasswordResetConfirmReq"
+            }
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/chat": {
       "get": {
         "operationId": "Chat_List",
@@ -1937,6 +2005,29 @@
         "two_factor_on": {
           "type": "boolean",
           "title": "2FA админов включена (ADMIN_2FA) и бот настроен: админ без Telegram видит баннер «Подключите Telegram»"
+        }
+      }
+    },
+    "birthday_v1AuthPasswordResetConfirmReq": {
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "title": "6 цифр из Telegram"
+        },
+        "new_password": {
+          "type": "string"
+        }
+      }
+    },
+    "birthday_v1AuthPasswordResetReq": {
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string"
         }
       }
     },

@@ -430,6 +430,111 @@ func (x *AuthChangePasswordReq) GetNewPassword() string {
 	return ""
 }
 
+type AuthPasswordResetReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthPasswordResetReq) Reset() {
+	*x = AuthPasswordResetReq{}
+	mi := &file_birthday_v1_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthPasswordResetReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthPasswordResetReq) ProtoMessage() {}
+
+func (x *AuthPasswordResetReq) ProtoReflect() protoreflect.Message {
+	mi := &file_birthday_v1_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthPasswordResetReq.ProtoReflect.Descriptor instead.
+func (*AuthPasswordResetReq) Descriptor() ([]byte, []int) {
+	return file_birthday_v1_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AuthPasswordResetReq) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+type AuthPasswordResetConfirmReq struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Login string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	// 6 цифр из Telegram
+	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	NewPassword   string `protobuf:"bytes,3,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthPasswordResetConfirmReq) Reset() {
+	*x = AuthPasswordResetConfirmReq{}
+	mi := &file_birthday_v1_auth_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthPasswordResetConfirmReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthPasswordResetConfirmReq) ProtoMessage() {}
+
+func (x *AuthPasswordResetConfirmReq) ProtoReflect() protoreflect.Message {
+	mi := &file_birthday_v1_auth_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthPasswordResetConfirmReq.ProtoReflect.Descriptor instead.
+func (*AuthPasswordResetConfirmReq) Descriptor() ([]byte, []int) {
+	return file_birthday_v1_auth_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *AuthPasswordResetConfirmReq) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *AuthPasswordResetConfirmReq) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *AuthPasswordResetConfirmReq) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
 var File_birthday_v1_auth_proto protoreflect.FileDescriptor
 
 const file_birthday_v1_auth_proto_rawDesc = "" +
@@ -471,14 +576,22 @@ const file_birthday_v1_auth_proto_rawDesc = "" +
 	"\x02me\x18\x02 \x01(\v2\x13.birthday_v1.AuthMeR\x02me\"e\n" +
 	"\x15AuthChangePasswordReq\x12)\n" +
 	"\x10current_password\x18\x01 \x01(\tR\x0fcurrentPassword\x12!\n" +
-	"\fnew_password\x18\x02 \x01(\tR\vnewPassword2\xad\x04\n" +
+	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\",\n" +
+	"\x14AuthPasswordResetReq\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\"j\n" +
+	"\x1bAuthPasswordResetConfirmReq\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12!\n" +
+	"\fnew_password\x18\x03 \x01(\tR\vnewPassword2\x93\x06\n" +
 	"\x04Auth\x12S\n" +
 	"\x05Login\x12\x19.birthday_v1.AuthLoginReq\x1a\x13.birthday_v1.AuthMe\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/api/auth/login\x12e\n" +
 	"\tTwoFactor\x12\x1d.birthday_v1.AuthTwoFactorReq\x1a\x1d.birthday_v1.AuthTwoFactorRep\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/auth/2fa/{id}\x12U\n" +
 	"\x06Logout\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/auth/logout\x12\\\n" +
 	"\tLogoutAll\x12\x16.google.protobuf.Empty\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/auth/logout-all\x12G\n" +
 	"\x02Me\x12\x16.google.protobuf.Empty\x1a\x13.birthday_v1.AuthMe\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/api/auth/me\x12k\n" +
-	"\x0eChangePassword\x12\".birthday_v1.AuthChangePasswordReq\x1a\x16.google.protobuf.Empty\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/auth/passwordB\x0eZ\f/birthday_v1b\x06proto3"
+	"\x0eChangePassword\x12\".birthday_v1.AuthChangePasswordReq\x1a\x16.google.protobuf.Empty\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/auth/password\x12f\n" +
+	"\rPasswordReset\x12!.birthday_v1.AuthPasswordResetReq\x1a\x16.google.protobuf.Empty\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/api/auth/reset\x12|\n" +
+	"\x14PasswordResetConfirm\x12(.birthday_v1.AuthPasswordResetConfirmReq\x1a\x16.google.protobuf.Empty\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/auth/reset/confirmB\x0eZ\f/birthday_v1b\x06proto3"
 
 var (
 	file_birthday_v1_auth_proto_rawDescOnce sync.Once
@@ -492,36 +605,42 @@ func file_birthday_v1_auth_proto_rawDescGZIP() []byte {
 	return file_birthday_v1_auth_proto_rawDescData
 }
 
-var file_birthday_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_birthday_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_birthday_v1_auth_proto_goTypes = []any{
-	(*AuthLoginReq)(nil),          // 0: birthday_v1.AuthLoginReq
-	(*AuthMe)(nil),                // 1: birthday_v1.AuthMe
-	(*AuthTwoFactorReq)(nil),      // 2: birthday_v1.AuthTwoFactorReq
-	(*AuthTwoFactorRep)(nil),      // 3: birthday_v1.AuthTwoFactorRep
-	(*AuthChangePasswordReq)(nil), // 4: birthday_v1.AuthChangePasswordReq
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 6: google.protobuf.Empty
+	(*AuthLoginReq)(nil),                // 0: birthday_v1.AuthLoginReq
+	(*AuthMe)(nil),                      // 1: birthday_v1.AuthMe
+	(*AuthTwoFactorReq)(nil),            // 2: birthday_v1.AuthTwoFactorReq
+	(*AuthTwoFactorRep)(nil),            // 3: birthday_v1.AuthTwoFactorRep
+	(*AuthChangePasswordReq)(nil),       // 4: birthday_v1.AuthChangePasswordReq
+	(*AuthPasswordResetReq)(nil),        // 5: birthday_v1.AuthPasswordResetReq
+	(*AuthPasswordResetConfirmReq)(nil), // 6: birthday_v1.AuthPasswordResetConfirmReq
+	(*timestamppb.Timestamp)(nil),       // 7: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),               // 8: google.protobuf.Empty
 }
 var file_birthday_v1_auth_proto_depIdxs = []int32{
-	5, // 0: birthday_v1.AuthMe.created_at:type_name -> google.protobuf.Timestamp
-	1, // 1: birthday_v1.AuthTwoFactorRep.me:type_name -> birthday_v1.AuthMe
-	0, // 2: birthday_v1.Auth.Login:input_type -> birthday_v1.AuthLoginReq
-	2, // 3: birthday_v1.Auth.TwoFactor:input_type -> birthday_v1.AuthTwoFactorReq
-	6, // 4: birthday_v1.Auth.Logout:input_type -> google.protobuf.Empty
-	6, // 5: birthday_v1.Auth.LogoutAll:input_type -> google.protobuf.Empty
-	6, // 6: birthday_v1.Auth.Me:input_type -> google.protobuf.Empty
-	4, // 7: birthday_v1.Auth.ChangePassword:input_type -> birthday_v1.AuthChangePasswordReq
-	1, // 8: birthday_v1.Auth.Login:output_type -> birthday_v1.AuthMe
-	3, // 9: birthday_v1.Auth.TwoFactor:output_type -> birthday_v1.AuthTwoFactorRep
-	6, // 10: birthday_v1.Auth.Logout:output_type -> google.protobuf.Empty
-	6, // 11: birthday_v1.Auth.LogoutAll:output_type -> google.protobuf.Empty
-	1, // 12: birthday_v1.Auth.Me:output_type -> birthday_v1.AuthMe
-	6, // 13: birthday_v1.Auth.ChangePassword:output_type -> google.protobuf.Empty
-	8, // [8:14] is the sub-list for method output_type
-	2, // [2:8] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	7,  // 0: birthday_v1.AuthMe.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 1: birthday_v1.AuthTwoFactorRep.me:type_name -> birthday_v1.AuthMe
+	0,  // 2: birthday_v1.Auth.Login:input_type -> birthday_v1.AuthLoginReq
+	2,  // 3: birthday_v1.Auth.TwoFactor:input_type -> birthday_v1.AuthTwoFactorReq
+	8,  // 4: birthday_v1.Auth.Logout:input_type -> google.protobuf.Empty
+	8,  // 5: birthday_v1.Auth.LogoutAll:input_type -> google.protobuf.Empty
+	8,  // 6: birthday_v1.Auth.Me:input_type -> google.protobuf.Empty
+	4,  // 7: birthday_v1.Auth.ChangePassword:input_type -> birthday_v1.AuthChangePasswordReq
+	5,  // 8: birthday_v1.Auth.PasswordReset:input_type -> birthday_v1.AuthPasswordResetReq
+	6,  // 9: birthday_v1.Auth.PasswordResetConfirm:input_type -> birthday_v1.AuthPasswordResetConfirmReq
+	1,  // 10: birthday_v1.Auth.Login:output_type -> birthday_v1.AuthMe
+	3,  // 11: birthday_v1.Auth.TwoFactor:output_type -> birthday_v1.AuthTwoFactorRep
+	8,  // 12: birthday_v1.Auth.Logout:output_type -> google.protobuf.Empty
+	8,  // 13: birthday_v1.Auth.LogoutAll:output_type -> google.protobuf.Empty
+	1,  // 14: birthday_v1.Auth.Me:output_type -> birthday_v1.AuthMe
+	8,  // 15: birthday_v1.Auth.ChangePassword:output_type -> google.protobuf.Empty
+	8,  // 16: birthday_v1.Auth.PasswordReset:output_type -> google.protobuf.Empty
+	8,  // 17: birthday_v1.Auth.PasswordResetConfirm:output_type -> google.protobuf.Empty
+	10, // [10:18] is the sub-list for method output_type
+	2,  // [2:10] is the sub-list for method input_type
+	2,  // [2:2] is the sub-list for extension type_name
+	2,  // [2:2] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_birthday_v1_auth_proto_init() }
@@ -535,7 +654,7 @@ func file_birthday_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_birthday_v1_auth_proto_rawDesc), len(file_birthday_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

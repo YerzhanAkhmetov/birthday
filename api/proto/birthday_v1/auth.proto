@@ -59,6 +59,27 @@ service Auth {
       body: "*"
     };
   }
+
+  // «Забыли пароль?» (шаг 12а-1): код из 6 цифр в Telegram — только админу с привязанным Telegram.
+  // Ответ всегда пустой 200 (есть такой логин или нет, админ или нет) — по ответу ничего не узнать.
+  // Ошибки: 400 (пустой логин), 429 too_many_attempts (с IP 10/мин; на логин 1/мин и 5/час).
+  rpc PasswordReset(AuthPasswordResetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/auth/reset"
+      body: "*"
+    };
+  }
+
+  // Код из Telegram + новый пароль. Cookie не ставится: дальше обычный вход (админу — с «Это я»).
+  // Все старые сессии выходят, блокировка входа по логину снимается.
+  // Ошибки: 400 fields.code = invalid (неверный, просрочен, 5 попыток, уже использован),
+  // fields.new_password = too_short / too_common / …; 429 too_many_attempts.
+  rpc PasswordResetConfirm(AuthPasswordResetConfirmReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/auth/reset/confirm"
+      body: "*"
+    };
+  }
 }
 
 message AuthLoginReq {
@@ -111,4 +132,15 @@ message AuthTwoFactorRep {
 message AuthChangePasswordReq {
   string current_password = 1;
   string new_password = 2;
+}
+
+message AuthPasswordResetReq {
+  string login = 1;
+}
+
+message AuthPasswordResetConfirmReq {
+  string login = 1;
+  // 6 цифр из Telegram
+  string code = 2;
+  string new_password = 3;
 }

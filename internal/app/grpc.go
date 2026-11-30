@@ -239,12 +239,15 @@ func grpcCode(code string) codes.Code {
 	return codes.InvalidArgument
 }
 
-// Без входа — только вход и выход.
+// Без входа — только вход, выход, 2FA и сброс пароля.
 var publicMethods = map[string]bool{
 	proto.Auth_Login_FullMethodName:  true,
 	proto.Auth_Logout_FullMethodName: true,
 	// 2FA: ждём подтверждения админа — он ещё не вошёл
 	proto.Auth_TwoFactor_FullMethodName: true,
+	// «Забыли пароль?» (шаг 12а-1): пароля нет — значит, и входа нет
+	proto.Auth_PasswordReset_FullMethodName:        true,
+	proto.Auth_PasswordResetConfirm_FullMethodName: true,
 }
 
 // Пока не сменил пароль, заданный админом, — только это (решение 26).

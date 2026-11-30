@@ -9,10 +9,11 @@ import { session } from "../lib/session";
 
 const profileOpen = ref(false);
 
-// админ без Telegram при включённой 2FA: вход пускаем, но просим подключить (решение 26)
+// админ без Telegram: вход пускаем, но просим подключить — без него нет 2FA (решение 26)
+// и не восстановить забытый пароль (шаг 12а-1)
 const needTg = computed(() => {
   const me = session.me;
-  return !!me && me.role === "admin" && me.two_factor_on && !me.tg_linked;
+  return !!me && me.role === "admin" && me.bot_enabled && !me.tg_linked;
 });
 
 // роль на <body> — по ней CSS макета прячет «need-edit» / «need-admin»
@@ -27,7 +28,7 @@ watchEffect(() => {
     <AppHeader @profile="profileOpen = true" />
     <main>
       <div v-if="needTg" class="tfa-banner" role="alert">
-        <span>🔐 Подключите Telegram: без него подтверждение входа (2FA) не работает.</span>
+        <span>🔐 Подключите Telegram: без него {{ session.me.two_factor_on ? "не работает подтверждение входа (2FA) и " : "" }}не восстановить забытый пароль.</span>
         <button class="btn btn-primary" type="button" @click="profileOpen = true">Подключить</button>
       </div>
       <RouterView />
