@@ -15,7 +15,8 @@ const (
 	UserPasswordReset = "user.password_reset"
 	UserDelete        = "user.delete"
 	UserUnlock        = "user.unlock"
-	Login2faDenied    = "login.2fa_denied" // админ нажал «Это не я»
+	UserPasswordTg    = "user.password_reset_tg" // админ сам сбросил пароль кодом из Telegram (шаг 12а-1)
+	Login2faDenied    = "login.2fa_denied"       // админ нажал «Это не я»
 	PersonDelete      = "person.delete"
 	FamilyDelete      = "family.delete"
 	ChatCreate        = "chat.create"

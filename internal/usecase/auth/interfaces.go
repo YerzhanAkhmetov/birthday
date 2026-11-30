@@ -22,6 +22,9 @@ type UserServiceI interface {
 	AdminTgChatIds(ctx context.Context) ([]int64, error)
 	// BlockTelegram — пользователь заблокировал бота (403): отвязать
 	BlockTelegram(ctx context.Context, id int64, at time.Time) error
+	// NewPwdResetCode / ResetPassword — сброс пароля админа кодом из Telegram (шаг 12а-1)
+	NewPwdResetCode(ctx context.Context, id int64, now time.Time) (string, error)
+	ResetPassword(ctx context.Context, id int64, code, passwordHash string, now time.Time) error
 }
 
 // TwofaServiceI — ожидания подтверждения входа админа (решение 29).
@@ -35,6 +38,13 @@ type LockServiceI interface {
 	LockedFor(ctx context.Context, login, ip string, now time.Time) (time.Duration, error)
 	Fail(ctx context.Context, login, ip string, now time.Time) (time.Duration, error)
 	Reset(ctx context.Context, login, ip string) error
+	// ResetLogin — снять блокировку логина со всех IP (после сброса пароля)
+	ResetLogin(ctx context.Context, login string) error
+}
+
+// AuditI — журнал действий (сброс пароля через Telegram).
+type AuditI interface {
+	Log(ctx context.Context, actorUserId int64, action string, targetId int64)
 }
 
 // BotI — бот: настроен ли (AuthMe.bot_enabled), кнопки 2FA, сообщения админам.

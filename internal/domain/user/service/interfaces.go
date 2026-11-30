@@ -21,6 +21,9 @@ type RepoDbI interface {
 	SetTgLinkCode(ctx context.Context, id int64, hash string, expiresAt time.Time) error
 	LinkTelegram(ctx context.Context, hash string, chatId int64, now time.Time) (int64, string, error)
 	UnlinkTelegram(ctx context.Context, id int64, blockedAt time.Time) error
+	SetPwdResetCode(ctx context.Context, id int64, hash string, expiresAt time.Time) error
+	UsePwdResetAttempt(ctx context.Context, id int64, hash string, now time.Time, maxAttempts int) error
+	ApplyPwdReset(ctx context.Context, id int64, hash, passwordHash string, now time.Time) error
 	DmUsers(ctx context.Context) ([]*model.DmUser, error)
 	MarkDmError(ctx context.Context, id int64, at time.Time) error
 }

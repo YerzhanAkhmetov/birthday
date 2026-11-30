@@ -218,6 +218,57 @@ func (r *Repo) UnlinkTelegram(ctx context.Context, id int64, blockedAt time.Time
 	return nil
 }
 
+// SetPwdResetCode — новый код сброса пароля (хеш), счётчик попыток с нуля. Прежний код тем самым отменяется.
+func (r *Repo) SetPwdResetCode(ctx context.Context, id int64, hash string, expiresAt time.Time) error {
+	tag, err := r.DB(ctx).Exec(ctx,
+		`UPDATE app_user SET pwd_reset_code_hash = $2, pwd_reset_expires_at = $3, pwd_reset_attempts = 0
+		 WHERE id = $1`, id, hash, expiresAt)
+	if err != nil {
+		return fmt.Errorf("set pwd reset code: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return errs.ObjectNotFound
+	}
+	return nil
+}
+
+// UsePwdResetAttempt — засчитать ввод кода и сравнить его одной командой: параллельные подборы
+// не проскочат лимит попыток. Нет живого кода / попытки кончились / не совпал → ErrPwdResetCodeInvalid.
+func (r *Repo) UsePwdResetAttempt(ctx context.Context, id int64, hash string, now time.Time, maxAttempts int) error {
+	var match bool
+	err := r.DB(ctx).QueryRow(ctx,
+		`UPDATE app_user SET pwd_reset_attempts = pwd_reset_attempts + 1
+		 WHERE id = $1 AND active AND pwd_reset_code_hash IS NOT NULL
+		   AND pwd_reset_expires_at > $3 AND pwd_reset_attempts < $4
+		 RETURNING pwd_reset_code_hash = $2`, id, hash, now, maxAttempts).Scan(&match)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return model.ErrPwdResetCodeInvalid
+	}
+	if err != nil {
+		return fmt.Errorf("use pwd reset attempt: %w", err)
+	}
+	if !match {
+		return model.ErrPwdResetCodeInvalid
+	}
+	return nil
+}
+
+// ApplyPwdReset — новый пароль по проверенному коду: гасим код, старые сессии выходят (token_version + 1).
+// Код уже использован параллельным запросом → ErrPwdResetCodeInvalid.
+func (r *Repo) ApplyPwdReset(ctx context.Context, id int64, hash, passwordHash string, now time.Time) error {
+	tag, err := r.DB(ctx).Exec(ctx,
+		`UPDATE app_user SET password_hash = $3, must_change_password = FALSE, token_version = token_version + 1,
+		        pwd_reset_code_hash = NULL, pwd_reset_expires_at = NULL, pwd_reset_attempts = 0, updated_at = $4
+		 WHERE id = $1 AND active AND pwd_reset_code_hash = $2`, id, hash, passwordHash, now)
+	if err != nil {
+		return fmt.Errorf("apply pwd reset: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return model.ErrPwdResetCodeInvalid
+	}
+	return nil
+}
+
 // DmUsers — кому сейчас можно писать в личку: активные с привязанным Telegram.
 func (r *Repo) DmUsers(ctx context.Context) ([]*model.DmUser, error) {
 	rows, err := r.DB(ctx).Query(ctx,

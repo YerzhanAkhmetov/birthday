@@ -139,14 +139,21 @@ func (a *App) Init() {
 		slog.Warn("ADMIN_2FA=false: вход админов без подтверждения в Telegram")
 	}
 	authUc := authUsc.New(authUsc.Deps{
-		Users:    userSvc,
-		Locks:    lockSvc,
-		Tokens:   tokens,
-		Limiter:  ratelimit.New(10, time.Minute), // попыток входа с IP
-		Poll:     ratelimit.New(60, time.Minute), // опрос 2FA раз в 2 с = 30 в минуту, с запасом
-		Alerts:   ratelimit.New(10, time.Hour),   // сообщений админам о блокировках
-		Bot:      bot,
-		Twofa:    twofaSvc,
+		Users:   userSvc,
+		Locks:   lockSvc,
+		Tokens:  tokens,
+		Limiter: ratelimit.New(10, time.Minute), // попыток входа с IP
+		Poll:    ratelimit.New(60, time.Minute), // опрос 2FA раз в 2 с = 30 в минуту, с запасом
+		Alerts:  ratelimit.New(10, time.Hour),   // сообщений админам о блокировках
+		Bot:     bot,
+		Twofa:   twofaSvc,
+		Audit:   auditSvc,
+		// «Забыли пароль?» (шаг 12а-1): с IP 10/мин; на логин 1/мин и 5/час
+		Reset: authUsc.ResetLimits{
+			Ip:        ratelimit.New(10, time.Minute),
+			LoginMin:  ratelimit.New(1, time.Minute),
+			LoginHour: ratelimit.New(5, time.Hour),
+		},
 		Admin2FA: config.Conf.Admin2FA,
 	})
 

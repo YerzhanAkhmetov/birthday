@@ -80,6 +80,15 @@ var (
 	ErrTgTaken = errors.New("telegram already linked to another user")
 )
 
+// Сброс пароля админа через Telegram (шаг 12а-1): код из 6 цифр, 15 минут, 5 попыток.
+const (
+	PwdResetTTL         = 15 * time.Minute
+	PwdResetMaxAttempts = 5
+)
+
+// ErrPwdResetCodeInvalid — код неверный, просрочен, сгорел (5 попыток), уже использован или его нет.
+var ErrPwdResetCodeInvalid = errors.New("password reset code invalid")
+
 // DmUser — кому слать напоминания в личку: активный, Telegram привязан.
 type DmUser struct {
 	Id           int64

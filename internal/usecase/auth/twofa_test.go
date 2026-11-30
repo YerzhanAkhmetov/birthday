@@ -28,6 +28,12 @@ type fakeUsers struct {
 	hash    string
 	tg      map[int64]int64 // user → chat
 	blocked []int64
+	// сброс пароля (шаг 12а-1): живой код у пользователя, сколько раз вводили, что записали
+	resetCode    map[int64]string
+	resetTries   map[int64]int
+	resetHash    map[int64]string
+	resetCodeErr error
+	resetSeq     int
 }
 
 func (f *fakeUsers) Get(_ context.Context, id int64, _ bool) (*model.Main, bool, error) {
@@ -58,8 +64,36 @@ func (f *fakeUsers) BlockTelegram(_ context.Context, id int64, _ time.Time) erro
 	return nil
 }
 
+func (f *fakeUsers) NewPwdResetCode(_ context.Context, id int64, _ time.Time) (string, error) {
+	if f.resetCodeErr != nil {
+		return "", f.resetCodeErr
+	}
+	f.resetSeq++
+	code := fmt.Sprintf("%06d", 100000+f.resetSeq)
+	f.resetCode[id], f.resetTries[id] = code, 0
+	return code, nil
+}
+
+// ResetPassword — как домен: 5 попыток на код, верный код гасится.
+func (f *fakeUsers) ResetPassword(_ context.Context, id int64, code, passwordHash string, _ time.Time) error {
+	live, ok := f.resetCode[id]
+	if !ok || f.resetTries[id] >= model.PwdResetMaxAttempts {
+		return model.ErrPwdResetCodeInvalid
+	}
+	f.resetTries[id]++
+	if code != live {
+		return model.ErrPwdResetCodeInvalid
+	}
+	delete(f.resetCode, id)
+	f.resetHash[id] = passwordHash
+	return nil
+}
+
 // fakeLocks — блокировка после 3 ошибок на пару (как в домене, без времени)
-type fakeLocks struct{ fails map[string]int }
+type fakeLocks struct {
+	fails    map[string]int
+	unlocked []string // ResetLogin
+}
 
 func (f *fakeLocks) LockedFor(_ context.Context, login, ip string, _ time.Time) (time.Duration, error) {
 	if f.fails[login+ip] >= 3 {
@@ -77,6 +111,22 @@ func (f *fakeLocks) Fail(_ context.Context, login, ip string, _ time.Time) (time
 func (f *fakeLocks) Reset(_ context.Context, login, ip string) error {
 	delete(f.fails, login+ip)
 	return nil
+}
+func (f *fakeLocks) ResetLogin(_ context.Context, login string) error {
+	f.unlocked = append(f.unlocked, login)
+	return nil
+}
+
+type auditRec struct {
+	Actor  int64
+	Action string
+	Target int64
+}
+
+type fakeAudit struct{ recs []auditRec }
+
+func (f *fakeAudit) Log(_ context.Context, actor int64, action string, target int64) {
+	f.recs = append(f.recs, auditRec{actor, action, target})
 }
 
 type sent struct {
@@ -149,6 +199,8 @@ type env struct {
 	bot    *fakeBot
 	twofa  *fakeTwofa
 	tokens *token.Service
+	locks  *fakeLocks
+	audit  *fakeAudit
 }
 
 func newEnv(t *testing.T, admin2fa bool) *env {
@@ -165,11 +217,17 @@ func newEnv(t *testing.T, admin2fa bool) *env {
 		bot:    &fakeBot{enabled: true},
 		twofa:  &fakeTwofa{recs: map[string]*twofaModel.Main{}},
 		tokens: tokens,
+		locks:  &fakeLocks{fails: map[string]int{}},
+		audit:  &fakeAudit{},
 	}
+	e.users.resetCode, e.users.resetTries, e.users.resetHash = map[int64]string{}, map[int64]int{}, map[int64]string{}
 	e.uc = New(Deps{
-		Users: e.users, Locks: &fakeLocks{fails: map[string]int{}}, Tokens: tokens,
+		Users: e.users, Locks: e.locks, Tokens: tokens,
 		Limiter: ratelimit.New(100, time.Minute), Poll: ratelimit.New(100, time.Minute), Alerts: ratelimit.New(100, time.Hour),
-		Bot: e.bot, Twofa: e.twofa, Admin2FA: admin2fa,
+		Bot: e.bot, Twofa: e.twofa, Audit: e.audit, Admin2FA: admin2fa,
+		Reset: ResetLimits{
+			Ip: ratelimit.New(100, time.Minute), LoginMin: ratelimit.New(100, time.Minute), LoginHour: ratelimit.New(100, time.Hour),
+		},
 	})
 	e.uc.now = func() time.Time { return now }
 	e.uc.async = func(f func()) { f() }

@@ -37,6 +37,8 @@ type Usecase struct {
 	alerts   LimiterI // сообщения админам о блокировках (защита от спама с ботнета)
 	bot      BotI
 	twofa    TwofaServiceI
+	audit    AuditI
+	reset    ResetLimits
 	admin2fa bool
 	now      func() time.Time
 	async    func(f func()) // в фоне (тесты подменяют на синхронный вызов)
@@ -52,13 +54,22 @@ type Deps struct {
 	Alerts   LimiterI
 	Bot      BotI
 	Twofa    TwofaServiceI
+	Audit    AuditI
+	Reset    ResetLimits
 	Admin2FA bool
+}
+
+// ResetLimits — лимиты «Забыли пароль?» (шаг 12а-1): с IP (запрос и ввод кода), на логин в минуту и в час.
+type ResetLimits struct {
+	Ip        LimiterI
+	LoginMin  LimiterI
+	LoginHour LimiterI
 }
 
 func New(d Deps) *Usecase {
 	return &Usecase{
 		users: d.Users, locks: d.Locks, tokens: d.Tokens, limiter: d.Limiter, poll: d.Poll, alerts: d.Alerts,
-		bot: d.Bot, twofa: d.Twofa, admin2fa: d.Admin2FA,
+		bot: d.Bot, twofa: d.Twofa, audit: d.Audit, reset: d.Reset, admin2fa: d.Admin2FA,
 		now: time.Now, async: func(f func()) { go f() },
 	}
 }

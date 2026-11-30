@@ -39,6 +39,16 @@ export async function pollTwoFactor(id: string): Promise<TwoFactorRep> {
   return rep;
 }
 
+// «Забыли пароль?» (шаг 12а-1): код в Telegram — только админу. Ответ всегда пустой, что бы ни ввели.
+export async function requestReset(loginName: string): Promise<void> {
+  await api("POST", "/auth/reset", { login: loginName }, { silent401: true });
+}
+
+// Код + новый пароль. Сессию не выдаёт: дальше обычный вход (админу — с «Это я»).
+export async function confirmReset(loginName: string, code: string, next: string): Promise<void> {
+  await api("POST", "/auth/reset/confirm", { login: loginName, code, new_password: next }, { silent401: true });
+}
+
 export async function changePassword(current: string, next: string): Promise<void> {
   await api("POST", "/auth/password", { current_password: current, new_password: next });
   if (session.me) session.me.must_change_password = false;

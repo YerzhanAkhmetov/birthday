@@ -20,12 +20,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Auth_Login_FullMethodName          = "/birthday_v1.Auth/Login"
-	Auth_TwoFactor_FullMethodName      = "/birthday_v1.Auth/TwoFactor"
-	Auth_Logout_FullMethodName         = "/birthday_v1.Auth/Logout"
-	Auth_LogoutAll_FullMethodName      = "/birthday_v1.Auth/LogoutAll"
-	Auth_Me_FullMethodName             = "/birthday_v1.Auth/Me"
-	Auth_ChangePassword_FullMethodName = "/birthday_v1.Auth/ChangePassword"
+	Auth_Login_FullMethodName                = "/birthday_v1.Auth/Login"
+	Auth_TwoFactor_FullMethodName            = "/birthday_v1.Auth/TwoFactor"
+	Auth_Logout_FullMethodName               = "/birthday_v1.Auth/Logout"
+	Auth_LogoutAll_FullMethodName            = "/birthday_v1.Auth/LogoutAll"
+	Auth_Me_FullMethodName                   = "/birthday_v1.Auth/Me"
+	Auth_ChangePassword_FullMethodName       = "/birthday_v1.Auth/ChangePassword"
+	Auth_PasswordReset_FullMethodName        = "/birthday_v1.Auth/PasswordReset"
+	Auth_PasswordResetConfirm_FullMethodName = "/birthday_v1.Auth/PasswordResetConfirm"
 )
 
 // AuthClient is the client API for Auth service.
@@ -50,6 +52,15 @@ type AuthClient interface {
 	Me(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*AuthMe, error)
 	// Смена своего пароля (нужен текущий). Другие устройства выходят, этому — новая cookie.
 	ChangePassword(ctx context.Context, in *AuthChangePasswordReq, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// «Забыли пароль?» (шаг 12а-1): код из 6 цифр в Telegram — только админу с привязанным Telegram.
+	// Ответ всегда пустой 200 (есть такой логин или нет, админ или нет) — по ответу ничего не узнать.
+	// Ошибки: 400 (пустой логин), 429 too_many_attempts (с IP 10/мин; на логин 1/мин и 5/час).
+	PasswordReset(ctx context.Context, in *AuthPasswordResetReq, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Код из Telegram + новый пароль. Cookie не ставится: дальше обычный вход (админу — с «Это я»).
+	// Все старые сессии выходят, блокировка входа по логину снимается.
+	// Ошибки: 400 fields.code = invalid (неверный, просрочен, 5 попыток, уже использован),
+	// fields.new_password = too_short / too_common / …; 429 too_many_attempts.
+	PasswordResetConfirm(ctx context.Context, in *AuthPasswordResetConfirmReq, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type authClient struct {
@@ -120,6 +131,26 @@ func (c *authClient) ChangePassword(ctx context.Context, in *AuthChangePasswordR
 	return out, nil
 }
 
+func (c *authClient) PasswordReset(ctx context.Context, in *AuthPasswordResetReq, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, Auth_PasswordReset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authClient) PasswordResetConfirm(ctx context.Context, in *AuthPasswordResetConfirmReq, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, Auth_PasswordResetConfirm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -142,6 +173,15 @@ type AuthServer interface {
 	Me(context.Context, *emptypb.Empty) (*AuthMe, error)
 	// Смена своего пароля (нужен текущий). Другие устройства выходят, этому — новая cookie.
 	ChangePassword(context.Context, *AuthChangePasswordReq) (*emptypb.Empty, error)
+	// «Забыли пароль?» (шаг 12а-1): код из 6 цифр в Telegram — только админу с привязанным Telegram.
+	// Ответ всегда пустой 200 (есть такой логин или нет, админ или нет) — по ответу ничего не узнать.
+	// Ошибки: 400 (пустой логин), 429 too_many_attempts (с IP 10/мин; на логин 1/мин и 5/час).
+	PasswordReset(context.Context, *AuthPasswordResetReq) (*emptypb.Empty, error)
+	// Код из Telegram + новый пароль. Cookie не ставится: дальше обычный вход (админу — с «Это я»).
+	// Все старые сессии выходят, блокировка входа по логину снимается.
+	// Ошибки: 400 fields.code = invalid (неверный, просрочен, 5 попыток, уже использован),
+	// fields.new_password = too_short / too_common / …; 429 too_many_attempts.
+	PasswordResetConfirm(context.Context, *AuthPasswordResetConfirmReq) (*emptypb.Empty, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -169,6 +209,12 @@ func (UnimplementedAuthServer) Me(context.Context, *emptypb.Empty) (*AuthMe, err
 }
 func (UnimplementedAuthServer) ChangePassword(context.Context, *AuthChangePasswordReq) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ChangePassword not implemented")
+}
+func (UnimplementedAuthServer) PasswordReset(context.Context, *AuthPasswordResetReq) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method PasswordReset not implemented")
+}
+func (UnimplementedAuthServer) PasswordResetConfirm(context.Context, *AuthPasswordResetConfirmReq) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method PasswordResetConfirm not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -299,6 +345,42 @@ func _Auth_ChangePassword_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_PasswordReset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthPasswordResetReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).PasswordReset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_PasswordReset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).PasswordReset(ctx, req.(*AuthPasswordResetReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Auth_PasswordResetConfirm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthPasswordResetConfirmReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).PasswordResetConfirm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_PasswordResetConfirm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).PasswordResetConfirm(ctx, req.(*AuthPasswordResetConfirmReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -329,6 +411,14 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ChangePassword",
 			Handler:    _Auth_ChangePassword_Handler,
+		},
+		{
+			MethodName: "PasswordReset",
+			Handler:    _Auth_PasswordReset_Handler,
+		},
+		{
+			MethodName: "PasswordResetConfirm",
+			Handler:    _Auth_PasswordResetConfirm_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

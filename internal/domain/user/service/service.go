@@ -7,6 +7,8 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"math/big"
+	"strconv"
 	"time"
 
 	"github.com/YerzhanAkhmetov/birthday/internal/domain/user/model"
@@ -147,6 +149,55 @@ func (s *Service) BlockTelegram(ctx context.Context, id int64, at time.Time) err
 		return fmt.Errorf("repoDb.UnlinkTelegram: %w", err)
 	}
 	return nil
+}
+
+// ---- Сброс пароля админа через Telegram (шаг 12а-1): код из 6 цифр, в БД только хеш, 15 минут, 5 попыток.
+
+// NewPwdResetCode — новый код «123456»; прежний перестаёт работать, счётчик попыток — с нуля.
+func (s *Service) NewPwdResetCode(ctx context.Context, id int64, now time.Time) (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(1_000_000))
+	if err != nil {
+		return "", fmt.Errorf("rand.Int: %w", err)
+	}
+	code := fmt.Sprintf("%06d", n.Int64())
+	if err = s.repoDb.SetPwdResetCode(ctx, id, pwdResetHash(id, code), now.Add(model.PwdResetTTL)); err != nil {
+		return "", fmt.Errorf("repoDb.SetPwdResetCode: %w", err)
+	}
+	return code, nil
+}
+
+// ResetPassword — код верный → новый пароль (хеш уже посчитан), старые сессии выходят.
+// Любой отказ (неверный, просрочен, 5 попыток, уже использован) → model.ErrPwdResetCodeInvalid.
+func (s *Service) ResetPassword(ctx context.Context, id int64, code, passwordHash string, now time.Time) error {
+	if !isResetCode(code) {
+		return model.ErrPwdResetCodeInvalid
+	}
+	hash := pwdResetHash(id, code)
+	if err := s.repoDb.UsePwdResetAttempt(ctx, id, hash, now, model.PwdResetMaxAttempts); err != nil {
+		return fmt.Errorf("repoDb.UsePwdResetAttempt: %w", err)
+	}
+	if err := s.repoDb.ApplyPwdReset(ctx, id, hash, passwordHash, now); err != nil {
+		return fmt.Errorf("repoDb.ApplyPwdReset: %w", err)
+	}
+	return nil
+}
+
+// isResetCode — ровно 6 цифр: мусор в БД не несём и попытку не тратим.
+func isResetCode(code string) bool {
+	if len(code) != 6 {
+		return false
+	}
+	for _, c := range code {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// pwdResetHash — хеш кода вместе с id: одинаковые коды у разных людей дают разные хеши.
+func pwdResetHash(id int64, code string) string {
+	return hashCode(strconv.FormatInt(id, 10) + ":" + code)
 }
 
 func (s *Service) DmUsers(ctx context.Context) ([]*model.DmUser, error) {
