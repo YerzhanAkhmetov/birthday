@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "/birthday_v1";
+
+// Вход и сессия (решение 26). Токен — только в HttpOnly-cookie `bd_session`, в теле ответа его нет.
+service Auth {
+  // Логин + пароль → cookie. Ошибки: 401 invalid_credentials, 429 too_many_attempts (fields.retry_after_min),
+  // 502 telegram_failed (админу не ушло подтверждение). Админ на новом устройстве (2FA): cookie нет,
+  // в ответе только two_factor_id — фронт ждёт подтверждения через TwoFactor.
+  rpc Login(AuthLoginReq) returns (AuthMe) {
+    option (google.api.http) = {
+      post: "/api/auth/login"
+      body: "*"
+    };
+  }
+
+  // 2FA админа: ответил ли он в Telegram. Опрос раз в 2 с; только с того IP, где вводили пароль.
+  // status: pending — ждём, ok — вход (cookie ставится один раз, me заполнен), denied — «Это не я», expired — 5 минут прошло.
+  // Ошибки: 404 object_not_found (нет такого / другой IP / cookie уже выдана), 429.
+  rpc TwoFactor(AuthTwoFactorReq) returns (AuthTwoFactorRep) {
+    option (google.api.http) = {
+      get: "/api/auth/2fa/{id}"
+    };
+  }
+
+  // Стирает cookie на этом устройстве.
+  rpc Logout(google.protobuf.Empty) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/auth/logout"
+      body: "*"
+    };
+  }
+
+  // «Выйти на всех устройствах»: все токены пользователя перестают работать.
+  rpc LogoutAll(google.protobuf.Empty) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/auth/logout-all"
+      body: "*"
+    };
+  }
+
+  // Кто я. must_change_password = true → фронт показывает только окно смены пароля.
+  rpc Me(google.protobuf.Empty) returns (AuthMe) {
+    option (google.api.http) = {
+      get: "/api/auth/me"
+    };
+  }
+
+  // Смена своего пароля (нужен текущий). Другие устройства выходят, этому — новая cookie.
+  rpc ChangePassword(AuthChangePasswordReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/auth/password"
+      body: "*"
+    };
+  }
+}
+
+message AuthLoginReq {
+  string login = 1;
+  string password = 2;
+}
+
+message AuthMe {
+  int64 id = 1;
+  string display_name = 2;
+  string login = 3;
+  // viewer / editor / admin
+  string role = 4;
+  bool must_change_password = 5;
+  // 0 — не связан с человеком в календаре
+  int64 person_id = 6;
+  string phone = 7;
+  string email = 8;
+  bool tg_linked = 9;
+  google.protobuf.Timestamp created_at = 10;
+  // личка Telegram (решение 22): время «09:00», за сколько дней (0/1/3/7), о ком
+  string dm_time = 11;
+  int32 dm_days_before = 12;
+  bool dm_friends = 13;
+  bool dm_colleagues = 14;
+  bool dm_relatives = 15;
+  // версия фото (мс времени изменения); 0 — фото нет. Картинка — GET /api/user/{id}/avatar?v=…
+  int64 avatar_version = 16;
+  // бот настроен (есть TELEGRAM_BOT_TOKEN): без него кнопки «Тест» и «Подключить Telegram» серые
+  bool bot_enabled = 17;
+  // бот не смог написать в личку (пользователь его заблокировал) — Telegram отвязан, профиль: «Telegram отключён»
+  bool tg_blocked = 18;
+  // только в ответе Login: нужно подтверждение в Telegram (остальные поля пустые, cookie не выдана)
+  string two_factor_id = 19;
+  // 2FA админов включена (ADMIN_2FA) и бот настроен: админ без Telegram видит баннер «Подключите Telegram»
+  bool two_factor_on = 20;
+}
+
+message AuthTwoFactorReq {
+  string id = 1;
+}
+
+message AuthTwoFactorRep {
+  // pending / ok / denied / expired
+  string status = 1;
+  // при ok — кто вошёл
+  AuthMe me = 2;
+}
+
+message AuthChangePasswordReq {
+  string current_password = 1;
+  string new_password = 2;
+}

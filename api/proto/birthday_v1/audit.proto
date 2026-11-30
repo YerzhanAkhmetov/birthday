@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+
+option go_package = "/birthday_v1";
+
+// Журнал действий админа — только админ (решение 26). Только id, без ФИО и паролей.
+service Audit {
+  rpc List(AuditListReq) returns (AuditListRep) {
+    option (google.api.http) = {
+      get: "/api/audit"
+    };
+  }
+}
+
+message AuditMain {
+  int64 id = 1;
+  // 0 — пользователя уже удалили
+  int64 actor_user_id = 2;
+  // user.create, user.role, person.delete, chat.update …
+  string action = 3;
+  int64 target_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message AuditListReq {
+  common.ListParamsSt list_params = 1;
+  optional int64 actor_user_id = 2;
+  optional string action = 3;
+}
+
+message AuditListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated AuditMain results = 2;
+}

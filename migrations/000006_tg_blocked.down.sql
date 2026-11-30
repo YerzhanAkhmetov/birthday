@@ -1,0 +1,2 @@
+ALTER TABLE app_user DROP COLUMN IF EXISTS dm_error_at CASCADE;
+ALTER TABLE app_user DROP COLUMN IF EXISTS tg_blocked_at CASCADE;

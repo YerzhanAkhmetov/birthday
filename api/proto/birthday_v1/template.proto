@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+
+option go_package = "/birthday_v1";
+
+// Шаблоны сообщений для групп (решение 13). Только админ.
+service Template {
+  rpc List(TemplateListReq) returns (TemplateListRep) {
+    option (google.api.http) = {
+      get: "/api/template"
+    };
+  }
+
+  rpc Get(TemplateGetReq) returns (TemplateMain) {
+    option (google.api.http) = {
+      get: "/api/template/{id}"
+    };
+  }
+
+  rpc Create(TemplateCreateReq) returns (TemplateCreateRep) {
+    option (google.api.http) = {
+      post: "/api/template"
+      body: "*"
+    };
+  }
+
+  // Вид (kind) после создания не меняется — иначе сломается выбор шаблона в чатах.
+  rpc Update(TemplateUpdateReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/api/template/{id}"
+      body: "*"
+    };
+  }
+
+  // Нельзя удалить: шаблон выбран в чате (template_in_use) или последний своего вида (template_last_of_kind).
+  rpc Delete(TemplateGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/template/{id}"
+    };
+  }
+}
+
+message TemplateMain {
+  int64 id = 1;
+  string name = 2;
+  // day — в день рождения; before — напоминание заранее
+  string kind = 3;
+  string text = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message TemplateListReq {
+  common.ListParamsSt list_params = 1;
+  optional string kind = 2;
+}
+
+message TemplateListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated TemplateMain results = 2;
+}
+
+message TemplateGetReq {
+  int64 id = 1;
+}
+
+message TemplateCreateReq {
+  string name = 1;
+  string kind = 2;
+  string text = 3;
+}
+
+message TemplateCreateRep {
+  int64 id = 1;
+}
+
+message TemplateUpdateReq {
+  int64 id = 1;
+  optional string name = 2;
+  optional string text = 3;
+}

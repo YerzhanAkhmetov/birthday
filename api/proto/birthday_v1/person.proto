@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+import "birthday_v1/types.proto";
+
+option go_package = "/birthday_v1";
+
+// Общие родственники (видят все роли). Про рассылку в ответе ничего нет (решение 11).
+service Person {
+  rpc List(PersonListReq) returns (PersonListRep) {
+    option (google.api.http) = {
+      get: "/api/person"
+    };
+  }
+
+  rpc Get(PersonGetReq) returns (PersonMain) {
+    option (google.api.http) = {
+      get: "/api/person/{id}"
+    };
+  }
+
+  // Создать: редактор, админ. Возвращает id новой записи.
+  rpc Create(PersonCreateReq) returns (PersonCreateRep) {
+    option (google.api.http) = {
+      post: "/api/person"
+      body: "*"
+    };
+  }
+
+  // Изменить: редактор, админ.
+  rpc Update(PersonUpdateReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/api/person/{id}"
+      body: "*"
+    };
+  }
+
+  // Удалить: только админ.
+  rpc Delete(PersonGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/person/{id}"
+    };
+  }
+}
+
+message PersonMain {
+  int64 id = 1;
+  string last_name = 2;
+  string first_name = 3;
+  string middle_name = 4;
+  // YYYY-MM-DD; если birth_year_known = false — год 2000 (не показывать)
+  string birth_date = 5;
+  bool birth_year_known = 6;
+  // «сын», «дочь» … — пусто, если связи нет
+  string link_kind = 7;
+  // к кому связь; 0 — связи нет
+  int64 link_person_id = 8;
+  repeated int64 family_ids = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message PersonListReq {
+  common.ListParamsSt list_params = 1;
+  // поиск по фамилии/имени/отчеству (без учёта регистра)
+  optional string q = 2;
+  optional int64 family_id = 3;
+}
+
+message PersonListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated PersonMain results = 2;
+}
+
+message PersonGetReq {
+  int64 id = 1;
+}
+
+message PersonCreateReq {
+  string last_name = 1;
+  string first_name = 2;
+  string middle_name = 3;
+  string birth_date = 4;
+  bool birth_year_known = 5;
+  string link_kind = 6;
+  int64 link_person_id = 7;
+  repeated int64 family_ids = 8;
+}
+
+message PersonCreateRep {
+  int64 id = 1;
+}
+
+// Не переданное поле не меняется. Снять связь: link_kind = "".
+message PersonUpdateReq {
+  int64 id = 1;
+  optional string last_name = 2;
+  optional string first_name = 3;
+  optional string middle_name = 4;
+  optional string birth_date = 5;
+  optional bool birth_year_known = 6;
+  optional string link_kind = 7;
+  optional int64 link_person_id = 8;
+  // передан → полностью заменяет список семей человека
+  Int64List family_ids = 9;
+}

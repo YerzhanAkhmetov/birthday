@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+
+option go_package = "/birthday_v1";
+
+// Чаты Telegram и их получатели (решения 11, 12). Только админ.
+service Chat {
+  rpc List(ChatListReq) returns (ChatListRep) {
+    option (google.api.http) = {
+      get: "/api/chat"
+    };
+  }
+
+  rpc Get(ChatGetReq) returns (ChatMain) {
+    option (google.api.http) = {
+      get: "/api/chat/{id}"
+    };
+  }
+
+  rpc Create(ChatCreateReq) returns (ChatCreateRep) {
+    option (google.api.http) = {
+      post: "/api/chat"
+      body: "*"
+    };
+  }
+
+  rpc Update(ChatUpdateReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/api/chat/{id}"
+      body: "*"
+    };
+  }
+
+  rpc Delete(ChatGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/chat/{id}"
+    };
+  }
+
+  // Полный список получателей чата (заменяет прежний). Пусто → бот в этот чат ничего не шлёт.
+  rpc SetRecipients(ChatSetRecipientsReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/api/chat/{id}/recipients"
+      body: "*"
+    };
+  }
+
+  // Тестовое сообщение в чат по шаблону «в день» на ближайшем имениннике из получателей (решение 27).
+  // Не чаще раза в 10 с на чат. Дошло — ошибка с карточки чата стирается.
+  rpc SendTest(ChatGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/chat/{id}/test"
+      body: "*"
+    };
+  }
+}
+
+message ChatMain {
+  int64 id = 1;
+  string name = 2;
+  // telegram
+  string channel = 3;
+  // ID чата в Telegram (у групп начинается с -100)
+  int64 external_id = 4;
+  // HH:MM, по TZ_NAME
+  string notify_time = 5;
+  // 0 — только в сам день; 1, 3, 7 — ещё напоминание заранее
+  int32 days_before = 6;
+  int64 template_day_id = 7;
+  // 0 — не выбран (нужен, только если days_before > 0)
+  int64 template_before_id = 8;
+  string last_error = 9;
+  google.protobuf.Timestamp last_error_at = 10;
+  google.protobuf.Timestamp last_sent_at = 11;
+  repeated int64 recipient_ids = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+message ChatListReq {
+  common.ListParamsSt list_params = 1;
+}
+
+message ChatListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated ChatMain results = 2;
+}
+
+message ChatGetReq {
+  int64 id = 1;
+}
+
+message ChatCreateReq {
+  string name = 1;
+  int64 external_id = 2;
+  string notify_time = 3;
+  int32 days_before = 4;
+  int64 template_day_id = 5;
+  int64 template_before_id = 6;
+}
+
+message ChatCreateRep {
+  int64 id = 1;
+}
+
+// Не переданное поле не меняется. template_before_id = 0 — снять шаблон напоминания.
+message ChatUpdateReq {
+  int64 id = 1;
+  optional string name = 2;
+  optional int64 external_id = 3;
+  optional string notify_time = 4;
+  optional int32 days_before = 5;
+  optional int64 template_day_id = 6;
+  optional int64 template_before_id = 7;
+}
+
+message ChatSetRecipientsReq {
+  int64 id = 1;
+  repeated int64 person_ids = 2;
+}

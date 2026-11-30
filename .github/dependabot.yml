@@ -1,0 +1,16 @@
+# Dependabot (решение 26): раз в неделю — pull request с обновлениями зависимостей.
+# npm (фронт web/) добавим на шаге 6, когда появится package.json.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      go-deps:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

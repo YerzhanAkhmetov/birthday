@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS audit_log;
+DROP TABLE IF EXISTS login_2fa;
+DROP TABLE IF EXISTS login_lock;

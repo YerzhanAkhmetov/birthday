@@ -1,0 +1,78 @@
+# Локальный запуск birthday целиком: PostgreSQL + приложение.
+# Отдельно от других проектов: своё имя проекта, своя сеть, свой том, свои порты 284xx (не стандартные).
+# Порты открыты только на 127.0.0.1 — с других компьютеров в сети не достучаться.
+#
+#   make up     — собрать и запустить всё        → http://127.0.0.1:28480/api/...
+#   make db-up  — только БД (для `make run`)     → 127.0.0.1:28432
+#   make down   — остановить (данные остаются в томе birthday_pgdata)
+#
+# Секреты берутся из .env (JWT_SECRET, ADMIN_LOGIN, ADMIN_PASSWORD, TELEGRAM_BOT_TOKEN) — см. .env.example.
+name: birthday
+
+# Логи контейнеров: не больше 3 файлов по 10 МБ, старое удаляется само (иначе за год займут весь диск).
+# Смотреть: make logs
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: birthday-db
+    logging: *logging
+    environment:
+      POSTGRES_DB: birthday
+      POSTGRES_USER: birthday
+      # локальный пароль БД; на сервере — свой в .env (шаг 9)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-birthday}
+    ports:
+      - "127.0.0.1:28432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U birthday -d birthday"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    networks: [birthday]
+
+  app:
+    build: .
+    image: birthday:local
+    container_name: birthday-app
+    logging: *logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PG_DSN: postgres://birthday:${POSTGRES_PASSWORD:-birthday}@postgres:5432/birthday?sslmode=disable
+      # те же порты, что без Docker (make run) — меньше путаницы
+      HTTP_PORT: "28480"
+      GRPC_PORT: "28490" # только внутри контейнера, наружу не публикуем
+      SYSTEM_HTTP_PORT: "28403"
+      JWT_SECRET: ${JWT_SECRET:?задай JWT_SECRET в .env (openssl rand -hex 32)}
+      ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ_NAME: ${TZ_NAME:-Asia/Almaty}
+      # пусто → приложение работает без рассылки (WARN в лог). Локально — токен ТЕСТОВОГО бота (решение 27).
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    ports:
+      - "127.0.0.1:28480:28480" # API (позже и сайт)
+      - "127.0.0.1:28403:28403" # служебный: /healthcheck, /docs, /metrics
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:28403/healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [birthday]
+
+volumes:
+  pgdata:
+
+networks:
+  birthday:

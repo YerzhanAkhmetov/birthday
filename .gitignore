@@ -1,0 +1,27 @@
+*.log
+*.tar
+*.tar.gz
+*.tar.bz2
+.idea
+go.work
+go.work.sum
+release/*
+build/
+.env
+conf.yml
+.migrate_scripts
+/svc
+cover.out
+cover.html
+.vscode
+*.swp
+/*.custom
+.DS_Store
+.gocache
+
+# локальные тесты (правило проекта)
+tests/
+# макет дизайна — эталон вида, только локально (решение пользователя 2026-11-30)
+/design/
+.claude
+CLAUDE.md

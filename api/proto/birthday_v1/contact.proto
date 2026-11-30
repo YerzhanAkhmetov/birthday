@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+
+option go_package = "/birthday_v1";
+
+// Мои друзья и коллеги (решение 22) — все роли, только свои. Владелец — из cookie;
+// чужая запись для всех (и для админа) → 404, как будто её нет.
+service Contact {
+  rpc List(ContactListReq) returns (ContactListRep) {
+    option (google.api.http) = {
+      get: "/api/me/contact"
+    };
+  }
+
+  rpc Get(ContactGetReq) returns (ContactMain) {
+    option (google.api.http) = {
+      get: "/api/me/contact/{id}"
+    };
+  }
+
+  rpc Create(ContactCreateReq) returns (ContactCreateRep) {
+    option (google.api.http) = {
+      post: "/api/me/contact"
+      body: "*"
+    };
+  }
+
+  rpc Update(ContactUpdateReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/api/me/contact/{id}"
+      body: "*"
+    };
+  }
+
+  rpc Delete(ContactGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/me/contact/{id}"
+    };
+  }
+}
+
+message ContactMain {
+  int64 id = 1;
+  // friend / colleague
+  string kind = 2;
+  string last_name = 3;
+  string first_name = 4;
+  string middle_name = 5;
+  // YYYY-MM-DD (год неизвестен → 2000)
+  string birth_date = 6;
+  bool birth_year_known = 7;
+  // до 500 символов
+  string note = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ContactListReq {
+  common.ListParamsSt list_params = 1;
+  // friend / colleague
+  optional string kind = 2;
+  // поиск по ФИО
+  optional string q = 3;
+}
+
+message ContactListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated ContactMain results = 2;
+}
+
+message ContactGetReq {
+  int64 id = 1;
+}
+
+message ContactCreateReq {
+  string kind = 1;
+  string last_name = 2;
+  string first_name = 3;
+  string middle_name = 4;
+  string birth_date = 5;
+  // по умолчанию true
+  optional bool birth_year_known = 6;
+  string note = 7;
+}
+
+message ContactCreateRep {
+  int64 id = 1;
+}
+
+// Не переданное поле не меняется.
+message ContactUpdateReq {
+  int64 id = 1;
+  optional string kind = 2;
+  optional string last_name = 3;
+  optional string first_name = 4;
+  optional string middle_name = 5;
+  optional string birth_date = 6;
+  optional bool birth_year_known = 7;
+  optional string note = 8;
+}

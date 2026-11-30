@@ -1,0 +1,17 @@
+# В образ — только то, что нужно для сборки. Секреты (.env) в образ не попадают никогда.
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+.idea
+.vscode
+.DS_Store
+design
+tasks
+tests
+cmd/build
+*.log
+web/node_modules
+web/dist

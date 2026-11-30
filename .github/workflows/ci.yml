@@ -1,0 +1,141 @@
+# CI: на каждый push и pull request — проверки кода, уязвимости, дымовой запуск на PostgreSQL, поиск секретов.
+# Деплоя здесь нет (он будет в deploy.yml после шага 8 — Docker).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# только чтение репозитория — CI ничего не публикует
+permissions:
+  contents: read
+
+# новый push в ту же ветку отменяет старый прогон
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # последний патч 1.26: в нём исправлены уязвимости стандартной библиотеки
+  GO_VERSION: "1.26.x"
+
+jobs:
+  go:
+    name: Go — формат, vet, сборка, тесты, уязвимости
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: go mod verify (зависимости не подменены)
+        run: go mod verify
+
+      - name: go.mod и go.sum в порядке (go mod tidy ничего не меняет)
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+
+      - name: gofmt
+        run: |
+          out=$(gofmt -l cmd internal)
+          if [ -n "$out" ]; then echo "Не отформатированы (запусти gofmt -w):"; echo "$out"; exit 1; fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go build
+        run: go build ./...
+
+      - name: go test
+        run: go test -race ./...
+
+      - name: govulncheck (уязвимости в Go-библиотеках, решение 26)
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  smoke:
+    name: Запуск на PostgreSQL — миграции, вход, защита
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: go
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: birthday
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d birthday"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Сборка
+        run: CGO_ENABLED=0 go build -o "$RUNNER_TEMP/svc" ./cmd/
+
+      - name: Запуск и дымовая проверка
+        env:
+          PG_DSN: postgres://postgres:ci@127.0.0.1:5432/birthday?sslmode=disable
+          HTTP_PORT: "28480"
+          GRPC_PORT: "28490"
+          SYSTEM_HTTP_PORT: "28403"
+          ADMIN_LOGIN: admin
+          COOKIE_SECURE: "false"
+          BASE: http://127.0.0.1:28480
+          SYS: http://127.0.0.1:28403
+        run: |
+          # одноразовые секреты на этот прогон; ::add-mask:: прячет их из лога
+          JWT_SECRET=$(openssl rand -hex 32); echo "::add-mask::$JWT_SECRET"
+          ADMIN_PASSWORD="Ci-$(openssl rand -hex 8)"; echo "::add-mask::$ADMIN_PASSWORD"
+          export JWT_SECRET ADMIN_PASSWORD
+
+          "$RUNNER_TEMP/svc" > "$RUNNER_TEMP/app.log" 2>&1 &
+          APP_PID=$!
+
+          status=0
+          bash .github/scripts/smoke.sh || status=$?
+
+          # плавная остановка (SIGTERM) — приложение должно выйти само
+          kill -TERM "$APP_PID"
+          for _ in $(seq 1 20); do kill -0 "$APP_PID" 2>/dev/null || break; sleep 1; done
+          if kill -0 "$APP_PID" 2>/dev/null; then echo "FAIL: не остановилось по SIGTERM"; status=1; fi
+
+          if grep -q '"level":"ERROR"' "$RUNNER_TEMP/app.log"; then echo "FAIL: в логе есть ERROR"; status=1; fi
+          echo "--- лог приложения"; cat "$RUNNER_TEMP/app.log"
+          exit $status
+
+  docker:
+    name: Docker-образ собирается
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: docker build
+        run: docker build -t birthday:ci .
+      - name: в образе есть миграции и нет .env
+        run: |
+          docker run --rm --entrypoint sh birthday:ci -c 'test -d /app/migrations && test -f /app/svc && test ! -e /app/.env'
+
+  secrets:
+    name: gitleaks — секреты в коммитах
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # вся история: секрет мог попасть в старый коммит
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

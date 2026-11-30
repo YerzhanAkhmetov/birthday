@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS dm_log;
+DROP TABLE IF EXISTS notification_log;
+DROP TABLE IF EXISTS person_chat;
+DROP TABLE IF EXISTS chat;
+DROP TABLE IF EXISTS message_template;

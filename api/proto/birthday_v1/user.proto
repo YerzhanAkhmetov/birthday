@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+
+option go_package = "/birthday_v1";
+
+// Пользователи и роли — только админ (раунд 5). Каждое изменение пишется в журнал (audit).
+service User {
+  rpc List(UserListReq) returns (UserListRep) {
+    option (google.api.http) = {
+      get: "/api/user"
+    };
+  }
+
+  rpc Get(UserGetReq) returns (UserMain) {
+    option (google.api.http) = {
+      get: "/api/user/{id}"
+    };
+  }
+
+  // Пароль задаёт админ → после первого входа пользователь обязан сменить свой.
+  rpc Create(UserCreateReq) returns (UserCreateRep) {
+    option (google.api.http) = {
+      post: "/api/user"
+      body: "*"
+    };
+  }
+
+  // Себе нельзя менять роль, выключать вход и сбрасывать пароль (403 cant_change_self).
+  rpc Update(UserUpdateReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      put: "/api/user/{id}"
+      body: "*"
+    };
+  }
+
+  rpc Delete(UserGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/user/{id}"
+    };
+  }
+
+  // Снять блокировку входа (после 3 неверных паролей) со всех IP.
+  rpc Unlock(UserGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/user/{id}/lock"
+    };
+  }
+
+  // Фото пользователя — image/jpeg 256×256. Любая роль (фото в шапке и в списке пользователей).
+  // Нет фото → 404. Адрес с ?v=<avatar_version> меняется при новом фото.
+  rpc Avatar(UserGetReq) returns (google.api.HttpBody) {
+    option (google.api.http) = {
+      get: "/api/user/{id}/avatar"
+    };
+  }
+}
+
+message UserMain {
+  int64 id = 1;
+  string display_name = 2;
+  string login = 3;
+  string role = 4;
+  bool active = 5;
+  bool must_change_password = 6;
+  int64 person_id = 7;
+  string phone = 8;
+  string email = 9;
+  bool tg_linked = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  // версия фото (мс времени изменения); 0 — фото нет
+  int64 avatar_version = 13;
+}
+
+message UserListReq {
+  common.ListParamsSt list_params = 1;
+  // поиск по логину и имени
+  optional string q = 2;
+  optional string role = 3;
+}
+
+message UserListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated UserMain results = 2;
+}
+
+message UserGetReq {
+  int64 id = 1;
+}
+
+message UserCreateReq {
+  string display_name = 1;
+  string login = 2;
+  string password = 3;
+  // viewer (по умолчанию) / editor / admin
+  string role = 4;
+  // по умолчанию true
+  optional bool active = 5;
+  int64 person_id = 6;
+  string phone = 7;
+  string email = 8;
+}
+
+message UserCreateRep {
+  int64 id = 1;
+}
+
+// Не переданное поле не меняется. password → сброс пароля. person_id = 0 → отвязать.
+message UserUpdateReq {
+  int64 id = 1;
+  optional string display_name = 2;
+  optional string login = 3;
+  optional string password = 4;
+  optional string role = 5;
+  optional bool active = 6;
+  optional int64 person_id = 7;
+  optional string phone = 8;
+  optional string email = 9;
+}

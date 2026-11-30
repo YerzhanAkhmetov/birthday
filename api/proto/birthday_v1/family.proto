@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "common/common.proto";
+
+option go_package = "/birthday_v1";
+
+// Семьи (решение 10). Список — все роли; создать — редактор, админ; удалить — админ (люди остаются).
+service Family {
+  rpc List(FamilyListReq) returns (FamilyListRep) {
+    option (google.api.http) = {
+      get: "/api/family"
+    };
+  }
+
+  // Семья с таким названием уже есть (без учёта регистра) → возвращает её id, новую не создаёт.
+  rpc Create(FamilyCreateReq) returns (FamilyCreateRep) {
+    option (google.api.http) = {
+      post: "/api/family"
+      body: "*"
+    };
+  }
+
+  rpc Delete(FamilyGetReq) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/family/{id}"
+    };
+  }
+}
+
+message FamilyMain {
+  int64 id = 1;
+  string name = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message FamilyListReq {
+  common.ListParamsSt list_params = 1;
+}
+
+message FamilyListRep {
+  common.PaginationInfoSt pagination_info = 1;
+  repeated FamilyMain results = 2;
+}
+
+message FamilyGetReq {
+  int64 id = 1;
+}
+
+message FamilyCreateReq {
+  string name = 1;
+}
+
+message FamilyCreateRep {
+  int64 id = 1;
+}

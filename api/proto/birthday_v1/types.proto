@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package birthday_v1;
+
+option go_package = "/birthday_v1";
+
+// Список id с признаком «передан». В Update: поле не передано (null) → не менять, передан пустой список → очистить.
+message Int64List {
+  repeated int64 values = 1;
+}

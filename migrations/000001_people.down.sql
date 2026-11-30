@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS person_family;
+DROP TABLE IF EXISTS family;
+DROP TABLE IF EXISTS person;
