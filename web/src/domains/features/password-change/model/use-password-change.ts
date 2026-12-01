@@ -44,14 +44,10 @@ export function usePasswordChange() {
     if (Object.keys(errors.value).length)
       return false;
 
-    let saved = false;
-    await Executor.run({
+    const result = await Executor.run({
       request: changePassword(oldPassword.value, newPassword.value),
       loadingState,
       ignoreError: true, // ошибку показываем под полями
-      onResult() {
-        saved = true;
-      },
       onError(e) {
         errors.value = {
           old: fieldError(e, 'current_password', { invalid: 'Неверный текущий пароль.' }),
@@ -61,7 +57,7 @@ export function usePasswordChange() {
           errors.value.common = commonError(e);
       },
     });
-    return saved;
+    return result.ok;
   }
 
   return {

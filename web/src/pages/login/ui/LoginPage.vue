@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Me } from 'shared/model/auth.dto';
+import type { IMeDTO } from 'shared/model/auth.dto';
 import { LoginForm } from 'domains/features/login';
 import { PageName } from 'shared/lib/types/app/pages';
 import AuthCard from 'shared/ui/AuthCard.vue';
@@ -19,7 +19,7 @@ const initialLogin = typeof route.query.login === 'string'
   ? route.query.login
   : '';
 
-function onEntered(me: Me) {
+function onEntered(me: IMeDTO) {
   router.replace({
     name: me.must_change_password ? PageName.PASSWORD_PAGE : PageName.CALENDAR_PAGE,
   });

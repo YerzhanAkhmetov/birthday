@@ -10,3 +10,6 @@ export interface LoadingService {
   stopLoading: () => void;
   isLoading: ComputedRef<boolean>;
 }
+
+// Nullable — «значения может не быть» (как в шаблоне) вместо ad-hoc T | null | undefined.
+export type Nullable<T> = T | null | undefined;

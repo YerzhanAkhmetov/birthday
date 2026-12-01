@@ -8,7 +8,7 @@ import AppSelect from "shared/ui/AppSelect.vue";
 import DatePicker from "shared/ui/DatePicker.vue";
 import PasswordInput from "shared/ui/PasswordInput.vue";
 import { api, ApiError } from "shared/api/http";
-import type { Me } from "shared/model/auth.dto";
+import type { IMeDTO } from "shared/model/auth.dto";
 import { CIRCLE, famName, loadAll, store } from "legacy/lib/data";
 import { next, yearsText } from "shared/lib/dates";
 import { commonError, fieldError } from "shared/lib/errors";
@@ -227,7 +227,7 @@ async function save() {
       body.person = { last_name: f.last.trim(), first_name: f.first.trim(), middle_name: f.middle.trim(), birth_date: f.date, birth_year_known: !f.noYear };
       body.display_name = f.first.trim(); // как в макете: имя в шапке — имя из своей записи
     }
-    let m = await api<Me>("PUT", "/me", body);
+    let m = await api<IMeDTO>("PUT", "/me", body);
 
     stage = "photo";
     if (photo.value) {
