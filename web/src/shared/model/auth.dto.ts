@@ -2,7 +2,7 @@
 
 export type Role = 'viewer' | 'editor' | 'admin';
 
-export interface Me {
+export interface IMeDTO {
   id: string;
   display_name: string;
   login: string;
@@ -26,7 +26,7 @@ export interface Me {
 }
 
 // Опрос 2FA: pending — ждём, ok — вошли (me), denied — «Это не я», expired — 5 минут прошло.
-export interface TwoFactorRep {
+export interface ITwoFactorDTO {
   status: 'pending' | 'ok' | 'denied' | 'expired';
-  me?: Me;
+  me?: IMeDTO;
 }

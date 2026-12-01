@@ -62,13 +62,11 @@ export function usePasswordReset(initialLogin: string) {
       errors.value.login = 'Введите логин.';
       return false;
     }
-    let sent = false;
-    await Executor.run({
+    const result = await Executor.run({
       request: AuthRepository.createReset(loginName.value),
       loadingState,
       ignoreError: true, // ошибку показываем под полем
       onResult() {
-        sent = true;
         step.value = 'code';
         code.value = '';
         startResendTimer();
@@ -81,7 +79,7 @@ export function usePasswordReset(initialLogin: string) {
           errors.value.common = errText(e);
       },
     });
-    return sent;
+    return result.ok;
   }
 
   // save — true: пароль сменён (шаг «Пароль изменён»); false — есть ошибки под полями.
@@ -96,13 +94,11 @@ export function usePasswordReset(initialLogin: string) {
     if (Object.keys(errors.value).length)
       return false;
 
-    let saved = false;
-    await Executor.run({
+    const result = await Executor.run({
       request: AuthRepository.confirmReset(loginName.value, code.value, newPassword.value),
       loadingState,
       ignoreError: true,
       onResult() {
-        saved = true;
         newPassword.value = newPassword2.value = code.value = '';
         step.value = 'done';
       },
@@ -115,7 +111,7 @@ export function usePasswordReset(initialLogin: string) {
           errors.value.common = errText(e);
       },
     });
-    return saved;
+    return result.ok;
   }
 
   // setCode — только цифры (вставка «123 456» из Telegram тоже сработает). Возвращает очищенный код.

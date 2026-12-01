@@ -1,4 +1,4 @@
-import type { Me } from 'shared/model/auth.dto';
+import type { IMeDTO } from 'shared/model/auth.dto';
 import { AuthRepository } from 'domains/entities/auth';
 import { Executor } from 'shared/api/executor';
 import { ApiError } from 'shared/api/http';
@@ -15,7 +15,7 @@ export type LoginField = 'login' | 'password';
 
 export interface UseLoginOptions {
   initialLogin: string; // после «Пароль изменён» логин уже введён
-  onEntered: (me: Me) => void; // вошли — сразу или после «Это я»
+  onEntered: (me: IMeDTO) => void; // вошли — сразу или после «Это я»
   focus: (field: LoginField) => void; // UI ставит фокус (сценарий про DOM не знает)
 }
 
@@ -41,7 +41,7 @@ export function useLogin(options: UseLoginOptions) {
   }
   onBeforeUnmount(stopWait);
 
-  function enter(me: Me) {
+  function enter(me: IMeDTO) {
     auth.me = me;
     options.onEntered(me);
   }

@@ -1,9 +1,9 @@
-// Удаления с подтверждением (решение 21) — тексты из макета (delPerson, delContact, delFamily, delChat, delTpl, delUser).
+// Удаления с подтверждением (решение 21) — тексты из макета (delPerson, delContact, delFamily, delChat, delTpl).
+// Удаление пользователя — в domains/features/user-access (Ф2).
 // Возвращают true, если удалили. Ошибка сервера — тостом.
 import { chatStore, deleteChat, deleteTemplate } from "legacy/lib/chats";
 import { deleteContact, deleteFamily, deletePerson, famName, store } from "legacy/lib/data";
 import { commonError } from "shared/lib/errors";
-import { deleteUser, userStore } from "legacy/lib/users";
 import { askDelete, toast } from "shared/lib/overlay";
 import { plural } from "shared/lib/ui";
 
@@ -65,14 +65,4 @@ export async function delTemplate(id: number): Promise<boolean> {
   }
   const ok = await askDelete(`Удалить шаблон «${t.name}»?`, "Текст шаблона пропадёт. Отменить будет нельзя.");
   return ok && run(() => deleteTemplate(id), `Шаблон «${t.name}» удалён`);
-}
-
-export async function delUser(id: number): Promise<boolean> {
-  const u = userStore.users.find((x) => x.id === id);
-  if (!u) return false;
-  const ok = await askDelete(
-    `Удалить пользователя «${u.name}»?`,
-    "Он больше не сможет войти. Его запись в календаре останется, а личный список друзей и коллег удалится. Чтобы закрыть доступ на время, лучше выключить «Вход разрешён».",
-  );
-  return ok && run(() => deleteUser(id), `Пользователь ${u.name} удалён`);
 }

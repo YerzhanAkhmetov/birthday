@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Me } from 'shared/model/auth.dto';
+import type { IMeDTO } from 'shared/model/auth.dto';
 import type { LoginField } from '../model/use-login';
 import { PageName } from 'shared/lib/types/app/pages';
 import PasswordInput from 'shared/ui/PasswordInput.vue';
@@ -82,7 +82,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useLogin } from '../model/use-login';
 
 const props = defineProps<{ initialLogin: string }>();
-const emit = defineEmits<{ entered: [me: Me] }>();
+const emit = defineEmits<{ entered: [me: IMeDTO] }>();
 
 const loginEl = ref<HTMLInputElement>();
 const passwordEl = ref<InstanceType<typeof PasswordInput>>();
