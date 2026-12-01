@@ -1,11 +1,9 @@
-// Удаления с подтверждением (решение 21) — тексты из макета (delPerson, delContact, delFamily, delChat, delTpl).
-// Удаление пользователя — в domains/features/user-access (Ф2).
+// Удаления с подтверждением (решение 21) — тексты из макета (delChat, delTpl).
+// Удаление пользователя — в domains/features/user-access (Ф2); человека, контакта, семьи — в person-edit, contact-edit, family-pick (Ф4а).
 // Возвращают true, если удалили. Ошибка сервера — тостом.
 import { chatStore, deleteChat, deleteTemplate } from "legacy/lib/chats";
-import { deleteContact, deleteFamily, deletePerson, famName, store } from "legacy/lib/data";
 import { commonError } from "shared/lib/errors";
 import { askDelete, toast } from "shared/lib/overlay";
-import { plural } from "shared/lib/ui";
 
 async function run(fn: () => Promise<void>, done: string): Promise<boolean> {
   try {
@@ -16,31 +14,6 @@ async function run(fn: () => Promise<void>, done: string): Promise<boolean> {
     toast(commonError(e));
     return false;
   }
-}
-
-export async function delPerson(id: number): Promise<boolean> {
-  const p = store.people.find((x) => x.id === id);
-  if (!p) return false;
-  const n = store.people.filter((x) => x.linkKind && x.linkTo === id).length;
-  const ok = await askDelete(
-    `Удалить «${p.name}»?`,
-    `Человек пропадёт из календаря и из получателей чатов${n ? `, связи на него у ${n} ${plural(n, "человека", "человек", "человек")} снимутся` : ""}. Отменить будет нельзя.`,
-  );
-  return ok && run(() => deletePerson(id), `${p.name} — удалено`);
-}
-
-export async function delContact(id: number): Promise<boolean> {
-  const c = store.contacts.find((x) => x.id === id);
-  if (!c) return false;
-  const ok = await askDelete(`Удалить «${c.name}»?`, "Запись пропадёт из вашего календаря, напоминаний о ней в Telegram больше не будет. Отменить будет нельзя.");
-  return ok && run(() => deleteContact(id), `${c.name} — удалено`);
-}
-
-export async function delFamily(id: number): Promise<boolean> {
-  const name = famName(id);
-  const n = store.people.filter((p) => p.fams.includes(id)).length;
-  const ok = await askDelete(`Удалить семью «${name}»?`, `Люди (${n}) останутся в календаре — пропадёт только группа.`);
-  return ok && run(() => deleteFamily(id), `Семья ${name} удалена, люди остались`);
 }
 
 export async function delChat(id: number): Promise<boolean> {

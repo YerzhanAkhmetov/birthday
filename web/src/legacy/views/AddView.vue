@@ -11,10 +11,10 @@ let savedFams: number[] = [];
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import AppSelect from "shared/ui/AppSelect.vue";
-import ContactDrawer from "legacy/components/ContactDrawer.vue";
+import { ContactDrawer } from "domains/features/contact-edit";
 import DatePicker from "shared/ui/DatePicker.vue";
-import FamilyPicker from "legacy/components/FamilyPicker.vue";
-import PersonDrawer from "legacy/components/PersonDrawer.vue";
+import { FamilyPicker } from "domains/features/family-pick";
+import { PersonDrawer } from "domains/features/person-edit";
 import { CIRCLE, LINK_KINDS, everyone, famName, loadAll, saveContact, savePerson, store, type Entry } from "legacy/lib/data";
 import { MCOLOR, MON, parseDate } from "shared/lib/dates";
 import { commonError, fieldError } from "shared/lib/errors";

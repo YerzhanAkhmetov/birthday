@@ -31,7 +31,6 @@
     <UserDrawer
       :id="userId"
       :open="drawerOpen"
-      :people="peopleStore.people"
       @close="drawerOpen = false"
     />
   </section>
@@ -39,16 +38,15 @@
 
 <script setup lang="ts">
 import type { Nullable } from 'shared/lib/types/app/app';
+import { usePersonService } from 'domains/entities/person';
 import { useUserService } from 'domains/entities/user';
 import { UserDrawer } from 'domains/features/user-edit';
 import { UsersTable } from 'domains/widgets/users-table';
-// Люди — ещё в legacy (переезжают в Ф4); страница — единственное место связи с ними (решение 21).
-import { loadAll, store as peopleStore } from 'legacy/lib/data';
-import { Executor } from 'shared/api/executor';
 import { commonError } from 'shared/lib/errors';
 import { onMounted, shallowRef } from 'vue';
 
 const { loaded, fetchUsers } = useUserService();
+const { fetchAll: fetchPeople } = usePersonService();
 
 // Пока (впервые) грузим — пусто, как было; при возврате на вкладку таблица видна сразу (решение 23).
 const isFirstLoad = shallowRef(!loaded.value);
@@ -67,10 +65,7 @@ async function load() {
   // люди — для «Кто это в календаре»; ошибку показываем на экране, не тостом
   const results = await Promise.all([
     fetchUsers({ ignoreError: true }),
-    Executor.run({
-      request: loadAll(),
-      ignoreError: true,
-    }),
+    fetchPeople({ ignoreError: true }),
   ]);
   const failed = results.find(r => !r.ok);
   if (failed && !failed.ok)
