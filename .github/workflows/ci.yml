@@ -127,6 +127,36 @@ jobs:
         run: |
           docker run --rm --entrypoint sh birthday:ci -c 'test -d /app/migrations && test -f /app/svc && test ! -e /app/.env'
 
+  web:
+    name: Фронт — eslint и типы
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      # та же версия pnpm, что в Dockerfile
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: зависимости строго по lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: eslint (src/legacy не проверяем — старые экраны до переноса)
+        run: pnpm lint
+
+      - name: типы (vue-tsc)
+        run: pnpm exec vue-tsc --noEmit
+
   secrets:
     name: gitleaks — секреты в коммитах
     runs-on: ubuntu-latest
