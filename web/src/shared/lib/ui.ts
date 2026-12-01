@@ -31,3 +31,8 @@ export function plural(n: number, one: string, few: string, many: string): strin
     return one;
   return many;
 }
+
+// focusFirstInvalid — фокус на первое поле с ошибкой, когда форма уже перерисовалась (класс .invalid появился).
+export function focusFirstInvalid(selector = '.login-form .invalid') {
+  setTimeout(() => (document.querySelector(selector) as HTMLElement | null)?.focus());
+}

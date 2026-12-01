@@ -2,25 +2,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { PageName } from 'shared/lib/types/app/pages';
 
 // Экраны, которые ещё не перенесены в pages/ (как modules/ в шаблоне). Перенёс экран — убрал строку отсюда.
-export const legacyRoutes: RouteRecordRaw[] = [
-  {
-    path: '/login',
-    name: PageName.LOGIN_PAGE,
-    component: () => import('legacy/views/LoginView.vue'),
-    meta: { guest: true },
-  },
-  {
-    path: '/reset',
-    name: PageName.RESET_PAGE,
-    component: () => import('legacy/views/ResetView.vue'),
-    meta: { guest: true },
-  },
-  {
-    path: '/password',
-    name: PageName.PASSWORD_PAGE,
-    component: () => import('legacy/views/PasswordView.vue'),
-  },
-];
+// Вход, сброс и смена пароля уже в pages/ (Ф1).
 
 // Экраны внутри общего layout (шапка, профиль) — дети PageName.BASE_LAYOUT.
 export const legacyLayoutChildren: RouteRecordRaw[] = [

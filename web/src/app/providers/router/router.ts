@@ -1,11 +1,10 @@
 import { PageName } from 'shared/lib/types/app/pages';
 import { createRouter, createWebHistory } from 'vue-router';
-import { legacyLayoutChildren, legacyRoutes } from './legacy-routes';
+import { legacyLayoutChildren } from './legacy-routes';
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    ...legacyRoutes,
     {
       path: '/',
       name: PageName.BASE_LAYOUT,
