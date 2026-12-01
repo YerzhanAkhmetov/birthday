@@ -1,17 +1,25 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "jsx": "preserve",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "paths": {
+      "app/*": ["src/app/*"],
+      "pages/*": ["src/pages/*"],
+      "domains/*": ["src/domains/*"],
+      "shared/*": ["src/shared/*"],
+      "legacy/*": ["src/legacy/*"]
+    },
+    "types": ["vite/client"],
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "jsx": "preserve",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
-    "skipLibCheck": true,
+    "noEmit": true,
     "isolatedModules": true,
-    "noEmit": true
+    "skipLibCheck": true
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
 }
