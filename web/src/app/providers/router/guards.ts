@@ -1,5 +1,5 @@
 import type { Router } from 'vue-router';
-import { can, loadSession } from 'legacy/lib/session';
+import { loadSession } from 'domains/entities/auth';
 import { setUnauthorizedHandler } from 'shared/api/http';
 import { PageName } from 'shared/lib/types/app/pages';
 import { useAuthStoreOutside } from 'shared/stores/auth.store';
@@ -25,7 +25,7 @@ export function setupRouterGuards(router: Router) {
     }
     if (to.meta.guest || to.name === PageName.PASSWORD_PAGE)
       return { name: PageName.CALENDAR_PAGE };
-    if (to.meta.admin && !can.admin())
+    if (to.meta.admin && !auth.isAdmin)
       return { name: PageName.CALENDAR_PAGE };
     return true;
   });
