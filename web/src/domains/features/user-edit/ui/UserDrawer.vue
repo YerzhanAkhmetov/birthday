@@ -113,25 +113,21 @@
 
 <script setup lang="ts">
 import type { Nullable } from 'shared/lib/types/app/app';
-import type { IPersonRef } from '../model/use-user-edit';
 import { ROLE_OPTIONS_LONG } from 'domains/entities/user';
 import AppDrawer from 'shared/ui/AppDrawer.vue';
 import AppSelect from 'shared/ui/AppSelect.vue';
 import { ref, toRef, watch } from 'vue';
 import { useUserEdit } from '../model/use-user-edit';
 
-// id — кого правим (null — новый); people — люди календаря для «Кто это в календаре»
-const props = defineProps<{ open: boolean; id: Nullable<number>; people: IPersonRef[] }>();
+// id — кого правим (null — новый)
+const props = defineProps<{ open: boolean; id: Nullable<number> }>();
 const emit = defineEmits<{ close: [] }>();
 
 const nameEl = ref<HTMLInputElement>();
 const loginEl = ref<HTMLInputElement>();
 const passEl = ref<HTMLInputElement>();
 
-const { form, errors, isMe, personOptions, isLoading, isUnlocking, reset, save, unlock } = useUserEdit(
-  toRef(props, 'id'),
-  toRef(props, 'people'),
-);
+const { form, errors, isMe, personOptions, isLoading, isUnlocking, reset, save, unlock } = useUserEdit(toRef(props, 'id'));
 
 watch(() => props.open, (open) => {
   if (open)

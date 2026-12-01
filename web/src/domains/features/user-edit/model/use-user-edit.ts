@@ -2,6 +2,7 @@ import type { Nullable } from 'shared/lib/types/app/app';
 import type { Role } from 'shared/model/auth.dto';
 import type { Ref } from 'vue';
 import { loadSession } from 'domains/entities/auth';
+import { usePersonService } from 'domains/entities/person';
 import { UserRepository, useUserService } from 'domains/entities/user';
 import { Executor } from 'shared/api/executor';
 import { useLoading } from 'shared/lib/composables/useLoading';
@@ -11,12 +12,6 @@ import { computed, reactive } from 'vue';
 
 const LOGIN_RE = /^[a-z0-9_.-]{3,32}$/;
 const MIN_PASSWORD_LEN = 8;
-
-// Человек из календаря — для «Кто это в календаре» (список даёт страница, решение 21).
-export interface IPersonRef {
-  id: number;
-  name: string;
-}
 
 export interface IUserEditForm {
   name: string;
@@ -48,10 +43,11 @@ const NO_ERRORS: IUserEditErrors = {
 };
 
 // useUserEdit — окно «Новый пользователь / Изменить пользователя» и «Снять блокировку входа».
-export function useUserEdit(userId: Ref<Nullable<number>>, people: Ref<IPersonRef[]>) {
+export function useUserEdit(userId: Ref<Nullable<number>>) {
   const loadingState = useLoading();
   const unlockLoading = useLoading();
   const { users, findUser, fetchUsers } = useUserService();
+  const { people } = usePersonService(); // люди календаря — для «Кто это в календаре»
 
   const form = reactive<IUserEditForm>({ ...EMPTY_FORM });
   const errors = reactive<IUserEditErrors>({ ...NO_ERRORS });
