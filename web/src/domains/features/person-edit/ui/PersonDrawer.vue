@@ -129,7 +129,6 @@
 
 <script setup lang="ts">
 import type { Nullable } from 'shared/lib/types/app/app';
-import { FamilyPicker } from 'domains/features/family-pick';
 import { useAuthStore } from 'shared/stores/auth.store';
 import AppDrawer from 'shared/ui/AppDrawer.vue';
 import AppSelect from 'shared/ui/AppSelect.vue';
@@ -137,6 +136,7 @@ import DatePicker from 'shared/ui/DatePicker.vue';
 import { computed, ref, shallowRef, toRef, watch } from 'vue';
 import { LINK_KIND_OPTIONS, usePersonEdit } from '../model/use-person-edit';
 import { usePersonRemove } from '../model/use-person-remove';
+import FamilyPicker from './FamilyPicker.vue';
 
 // id — кого правим (null — новый); fams — семьи для нового (выбранная в фильтре)
 const props = defineProps<{ open: boolean; id: Nullable<number>; fams?: number[] }>();

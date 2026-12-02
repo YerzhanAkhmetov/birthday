@@ -1,19 +1,14 @@
-// Переходник для старых экранов (календарь, «Добавить», профиль, чаты — до Ф4б–Ф6): раньше здесь были все люди,
-// теперь они в domains/entities/person; сохранения — в фичах person-edit / contact-edit. Новый код сюда не импортирует.
-import type { IFamily, IPerson } from "domains/entities/person";
+// Переходник для старых экранов (календарь, профиль, чаты — до Ф3, Ф5, Ф6): раньше здесь были все люди,
+// теперь они в domains/entities/person. Новый код сюда не импортирует.
+import type { IPerson } from "domains/entities/person";
 import { CIRCLE as CIRCLE_BY_KIND, passWho, usePersonService, usePersonStoreOutside } from "domains/entities/person";
 
-export { CIRCLE_COLOR, FAM_COLOR, LINK_KINDS } from "domains/entities/person";
+export { FAM_COLOR } from "domains/entities/person";
+export { passWho };
 // старые экраны берут CIRCLE по любой строке (вид "" у родственника) — как раньше, Record<string, string>
 export const CIRCLE: Record<string, string> = CIRCLE_BY_KIND;
-export { saveContact } from "domains/features/contact-edit";
-export type { IContactForm as ContactForm } from "domains/features/contact-edit";
-export { savePerson } from "domains/features/person-edit";
-export type { IPersonForm as PersonForm } from "domains/features/person-edit";
-export { passWho };
 
 export type Entry = IPerson;
-export type FamilyApi = IFamily;
 
 // store — Pinia-store людей; старые экраны читают store.people / contacts / families / loaded как раньше.
 export const store = usePersonStoreOutside();

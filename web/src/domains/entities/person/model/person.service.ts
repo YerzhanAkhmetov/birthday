@@ -10,7 +10,7 @@ import { usePersonStore } from './person.store';
 type AllDTO = [IPersonListDTO, IContactListDTO, IFamilyListDTO];
 
 // Сервис сущности — чтение: запрос через Executor, состояние запроса, запись в store.
-// Изменения (человек, контакт, семья) — в сервисах фич person-edit, contact-edit, family-pick.
+// Изменения (человек, контакт, семья) — в сервисах фич person-edit (и семьи), contact-edit.
 export function usePersonService() {
   const loadingState = useLoading();
   const personStore = usePersonStore();

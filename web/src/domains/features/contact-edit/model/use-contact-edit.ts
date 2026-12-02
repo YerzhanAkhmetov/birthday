@@ -1,5 +1,6 @@
 import type { Circle } from 'domains/entities/person';
-import type { Nullable } from 'shared/lib/types/app/app';
+import type { ExecutorResult } from 'shared/api/executor';
+import type { LoadingService, Nullable } from 'shared/lib/types/app/app';
 import type { Ref } from 'vue';
 import { CIRCLE, PersonRepository, usePersonService } from 'domains/entities/person';
 import { Executor } from 'shared/api/executor';
@@ -62,11 +63,27 @@ async function requestSave(id: Nullable<number>, f: IContactForm): Promise<numbe
   return +(await PersonRepository.createContact(body)).id;
 }
 
-// saveContact — для старого экрана «Добавить» (до Ф4б): бросает ошибку, возвращает id и перечитывает людей.
-export async function saveContact(id: Nullable<number>, f: IContactForm): Promise<number> {
-  const savedId = await requestSave(id, f);
-  await usePersonService().fetchAll();
-  return savedId;
+// createContact — для формы «Добавить» (виджет person-add): id новой записи; после успеха перечитывает людей.
+// Ошибку не показывает — форма разложит её под поля (contactFieldErrors) или покажет тостом.
+export async function createContact(f: IContactForm, loadingState?: LoadingService): Promise<ExecutorResult<number>> {
+  const result = await Executor.run({
+    request: requestSave(null, f),
+    loadingState,
+    ignoreError: true,
+  });
+  if (result.ok)
+    await usePersonService().fetchAll();
+  return result;
+}
+
+// Текст ошибок с сервера — под полями (те же, что в «Добавить»).
+export function contactFieldErrors(e: unknown): IContactErrors {
+  return {
+    last: fieldError(e, 'last_name'),
+    first: fieldError(e, 'first_name'),
+    date: fieldError(e, 'birth_date', { invalid: 'Проверьте дату: год не раньше 1900 и не в будущем.' }),
+    note: fieldError(e, 'note', { too_long: 'Не длиннее 500 символов.' }),
+  };
 }
 
 // useContactEdit — окно «Новый друг / коллега, Изменить запись». Видит и меняет только владелец — любая роль.
@@ -126,10 +143,7 @@ export function useContactEdit(contactId: Ref<Nullable<number>>) {
       loadingState,
       ignoreError: true, // ошибки полей — под полями; тост — только если поле не нашлось
       onError(e) {
-        errors.last = fieldError(e, 'last_name');
-        errors.first = fieldError(e, 'first_name');
-        errors.date = fieldError(e, 'birth_date', { invalid: 'Проверьте дату: год не раньше 1900 и не в будущем.' });
-        errors.note = fieldError(e, 'note', { too_long: 'Не длиннее 500 символов.' });
+        Object.assign(errors, contactFieldErrors(e));
         if (!hasErrors())
           toast(commonError(e));
       },

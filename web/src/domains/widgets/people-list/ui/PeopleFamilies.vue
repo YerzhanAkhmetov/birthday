@@ -93,7 +93,7 @@
 <script setup lang="ts">
 import type { IPeopleListEmits, IPersonRow } from '../model/use-people-rows';
 import { CIRCLE, CIRCLE_COLOR, FAM_COLOR, usePersonService } from 'domains/entities/person';
-import { useFamilyPick } from 'domains/features/family-pick';
+import { useFamilyPick } from 'domains/features/person-edit';
 import { MON, whenText, yearsText } from 'shared/lib/dates';
 import { PageName } from 'shared/lib/types/app/pages';
 import { colorVars, initials } from 'shared/lib/ui';
