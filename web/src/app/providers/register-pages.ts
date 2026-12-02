@@ -6,7 +6,7 @@ interface AppPage {
 }
 
 // Слой pages: каждая страница отдаёт свой маршрут через index.ts (как в шаблоне).
-// Все экраны уже здесь (Ф1–Ф5); из legacy/ остался только общий layout (шапка, профиль) — Ф6.
+// Все экраны уже здесь (Ф1–Ф5); общий layout — app/layouts/BaseLayout.vue.
 const pages = import.meta.glob<DefaultModule<AppPage>>('/src/pages/*/index.ts', { eager: true });
 
 export function registerPages(router: Router) {
