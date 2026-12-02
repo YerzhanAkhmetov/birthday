@@ -1,6 +1,5 @@
 import { PageName } from 'shared/lib/types/app/pages';
 import { createRouter, createWebHistory } from 'vue-router';
-import { legacyLayoutChildren } from './legacy-routes';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -9,8 +8,9 @@ export const router = createRouter({
       path: '/',
       name: PageName.BASE_LAYOUT,
       redirect: { name: PageName.CALENDAR_PAGE },
+      // layout ещё старый (до Ф6); экраны внутри него — дети, их добавляют страницы (pages/*/*.router.ts)
       component: () => import('legacy/views/AppLayout.vue'),
-      children: [...legacyLayoutChildren],
+      children: [],
     },
     // неизвестный адрес → календарь (после страниц: addRoute кладёт их раньше по приоритету)
     {
