@@ -1,5 +1,5 @@
 // Удаления с подтверждением (решение 21) — тексты из макета (delChat, delTpl).
-// Удаление пользователя — в domains/features/user-access (Ф2); человека, контакта, семьи — в person-edit, contact-edit, family-pick (Ф4а).
+// Удаление пользователя — в domains/features/user-access (Ф2); человека, контакта, семьи — в person-edit, contact-edit (Ф4).
 // Возвращают true, если удалили. Ошибка сервера — тостом.
 import { chatStore, deleteChat, deleteTemplate } from "legacy/lib/chats";
 import { commonError } from "shared/lib/errors";

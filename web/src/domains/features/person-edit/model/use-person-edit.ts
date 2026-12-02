@@ -1,4 +1,5 @@
-import type { Nullable } from 'shared/lib/types/app/app';
+import type { ExecutorResult } from 'shared/api/executor';
+import type { LoadingService, Nullable } from 'shared/lib/types/app/app';
 import type { Ref } from 'vue';
 import { LINK_KINDS, PersonRepository, usePersonService } from 'domains/entities/person';
 import { Executor } from 'shared/api/executor';
@@ -75,11 +76,17 @@ async function requestSave(id: Nullable<number>, f: IPersonForm): Promise<number
   return +(await PersonRepository.createPerson({ ...body, family_ids: f.fams })).id;
 }
 
-// savePerson — для старого экрана «Добавить» (до Ф4б): бросает ошибку, возвращает id и перечитывает людей.
-export async function savePerson(id: Nullable<number>, f: IPersonForm): Promise<number> {
-  const savedId = await requestSave(id, f);
-  await usePersonService().fetchAll();
-  return savedId;
+// createPerson — для формы «Добавить» (виджет person-add): id новой записи; после успеха перечитывает людей.
+// Ошибку не показывает — форма разложит её под поля (personFieldErrors) или покажет тостом.
+export async function createPerson(f: IPersonForm, loadingState?: LoadingService): Promise<ExecutorResult<number>> {
+  const result = await Executor.run({
+    request: requestSave(null, f),
+    loadingState,
+    ignoreError: true,
+  });
+  if (result.ok)
+    await usePersonService().fetchAll();
+  return result;
 }
 
 // Текст ошибок с сервера — под полями (те же, что в «Добавить»).
