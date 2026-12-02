@@ -8,8 +8,8 @@ export const router = createRouter({
       path: '/',
       name: PageName.BASE_LAYOUT,
       redirect: { name: PageName.CALENDAR_PAGE },
-      // layout ещё старый (до Ф6); экраны внутри него — дети, их добавляют страницы (pages/*/*.router.ts)
-      component: () => import('legacy/views/AppLayout.vue'),
+      // общий layout (шапка, профиль); экраны внутри него — дети, их добавляют страницы (pages/*/*.router.ts)
+      component: () => import('app/layouts/BaseLayout.vue'),
       children: [],
     },
     // неизвестный адрес → календарь (после страниц: addRoute кладёт их раньше по приоритету)
