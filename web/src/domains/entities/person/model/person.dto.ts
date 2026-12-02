@@ -1,5 +1,6 @@
 // Люди календаря: общие родственники (person), свои друзья и коллеги (contact), семьи (family).
 // Ответы API — protojson: int64 приходят строкой.
+import type { Next } from 'shared/lib/dates';
 
 export type Circle = 'friend' | 'colleague';
 
@@ -93,6 +94,9 @@ export interface IPerson {
   note: string;
   created: number; // когда внесён (мс) — для «Недавно добавленные»
 }
+
+// человек + его ближайший день рождения (календарь, окно месяца, строка PersonRow)
+export type IPersonNext = IPerson & Next;
 
 export interface IFamily {
   id: number;
