@@ -3,7 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
-// Алиасы импортов — как в шаблоне Mechta (решение 15): app, pages, domains, shared; legacy — экраны до переноса.
+// Алиасы импортов — как в шаблоне Mechta (решение 15): app, pages, domains, shared.
 const src = (dir: string) => fileURLToPath(new URL(`./src/${dir}`, import.meta.url));
 
 // Dev: фронт на 28473, запросы /api — в бэкенд (по умолчанию `make up` на 28480).
@@ -19,7 +19,6 @@ export default defineConfig({
       pages: src('pages'),
       domains: src('domains'),
       shared: src('shared'),
-      legacy: src('legacy'),
     },
   },
   server: {

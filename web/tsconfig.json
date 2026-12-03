@@ -10,8 +10,7 @@
       "app/*": ["src/app/*"],
       "pages/*": ["src/pages/*"],
       "domains/*": ["src/domains/*"],
-      "shared/*": ["src/shared/*"],
-      "legacy/*": ["src/legacy/*"]
+      "shared/*": ["src/shared/*"]
     },
     "types": ["vite/client"],
     "strict": true,

@@ -7,7 +7,7 @@ import { askDelete, toast } from 'shared/lib/overlay';
 import { ROLE } from 'shared/lib/ui';
 
 // useUserAccess — быстрые действия в таблице пользователей: роль, «Вход разрешён», удалить.
-// Ошибку показывает Executor тостом; после изменения список перечитываем (как было в legacy).
+// Ошибку показывает Executor тостом; после изменения список перечитываем (как было до переноса на FSD).
 export function useUserAccess() {
   const loadingState = useLoading();
   const { fetchUsers } = useUserService();

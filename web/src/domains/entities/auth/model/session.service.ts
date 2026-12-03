@@ -3,7 +3,7 @@ import { useAuthStoreOutside } from 'shared/stores/auth.store';
 import { AuthRepository } from '../api/auth.repository';
 
 // Сессия: кто вошёл и выход. Обычные функции, не composable — их зовут guard и шапка вне setup().
-// Без Executor: ошибку загрузки не показываем тостом, а отдаём роутеру (как было в legacy/lib/session.ts).
+// Без Executor: ошибку загрузки не показываем тостом, а отдаём роутеру (как было до переноса на FSD).
 
 // loadSession — при старте и после изменений себя: cookie есть и живая → me, иначе null.
 export async function loadSession(): Promise<void> {

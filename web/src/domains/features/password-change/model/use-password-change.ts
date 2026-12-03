@@ -1,8 +1,7 @@
-import { AuthRepository } from 'domains/entities/auth';
+import { changePassword } from 'domains/entities/auth';
 import { Executor } from 'shared/api/executor';
 import { useLoading } from 'shared/lib/composables/useLoading';
 import { commonError, fieldError } from 'shared/lib/errors';
-import { useAuthStoreOutside } from 'shared/stores/auth.store';
 import { ref } from 'vue';
 
 const MIN_PASSWORD_LEN = 8;
@@ -12,15 +11,6 @@ export interface PasswordChangeErrors {
   new?: string;
   new2?: string;
   common?: string;
-}
-
-// changePassword — сменить свой пароль. После смены флаг «пароль от админа» снят — guard больше не держит на этом экране.
-// Обычная функция: её зовёт и экран «Придумайте свой пароль», и профиль (legacy, до Ф6).
-export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
-  await AuthRepository.updatePassword(currentPassword, newPassword);
-  const auth = useAuthStoreOutside();
-  if (auth.me)
-    auth.me.must_change_password = false;
 }
 
 // usePasswordChange — форма «Придумайте свой пароль» (решение 26): пароль от админа → свой.
