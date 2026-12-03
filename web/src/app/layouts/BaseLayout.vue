@@ -25,9 +25,8 @@
 </template>
 
 <script setup lang="ts">
+import { ProfileDrawer } from 'domains/features/profile';
 import { AppHeader } from 'domains/widgets/app-header';
-// профиль ещё старый — переезжает в features/profile на шаге Ф6б
-import ProfileDrawer from 'legacy/components/ProfileDrawer.vue';
 import { useAuthStore } from 'shared/stores/auth.store';
 import AppToast from 'shared/ui/AppToast.vue';
 import ConfirmDialog from 'shared/ui/ConfirmDialog.vue';

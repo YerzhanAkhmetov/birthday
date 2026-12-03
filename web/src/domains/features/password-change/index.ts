@@ -1,3 +1,2 @@
-// Публичный API слайса: форма «Придумайте свой пароль» и смена пароля для профиля (legacy, до Ф6).
-export { changePassword } from './model/use-password-change';
+// Публичный API слайса: форма «Придумайте свой пароль». Сама смена пароля — в entities/auth (её берёт и профиль).
 export { default as PasswordForm } from './ui/PasswordForm.vue';

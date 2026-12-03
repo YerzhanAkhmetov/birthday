@@ -1,6 +1,5 @@
 import type { Nullable } from 'shared/lib/types/app/app';
 import type { IFamily, IPerson } from './person.dto';
-import { store } from 'app/providers/store';
 import { defineStore } from 'pinia';
 import { computed, shallowRef } from 'vue';
 import { CIRCLE } from './person.const';
@@ -85,8 +84,3 @@ export const usePersonStore = defineStore(STORE_ID, () => {
     whoLabel,
   };
 });
-
-// usePersonStoreOutside — вне setup() (переходник legacy/lib/data.ts).
-export function usePersonStoreOutside() {
-  return usePersonStore(store);
-}

@@ -1,9 +1,8 @@
 // eslint как в шаблоне Mechta (решение 11): @antfu, порядок блоков template → script → style.
-// legacy/ не проверяем: это старые экраны до переноса (шаги Ф1–Ф6), их стиль поменяется при переносе.
 import antfu from '@antfu/eslint-config';
 
 export default antfu({
-  ignores: ['src/legacy/**', 'dist/**'],
+  ignores: ['dist/**'],
   vue: {
     overrides: {
       'vue/block-order': [
