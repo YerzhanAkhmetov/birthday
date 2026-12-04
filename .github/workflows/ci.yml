@@ -1,9 +1,12 @@
-# CI: на каждый push и pull request — проверки кода, уязвимости, дымовой запуск на PostgreSQL, поиск секретов.
+# CI: проверки кода, уязвимости, дымовой запуск на PostgreSQL, поиск секретов.
 # Деплоя здесь нет (он будет в deploy.yml после шага 8 — Docker).
+# Только основное (шаг 10, решение 35): сборка образа — при попадании в main; гонки (-race), e2e — локально (make check, tests/step10).
 name: CI
 
+# PR — проверки ветки; push — только в main (после мержа). Раньше push в любую ветку + PR гоняли всё дважды.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # только чтение репозитория — CI ничего не публикует
@@ -50,8 +53,9 @@ jobs:
       - name: go build
         run: go build ./...
 
+      # без -race: в разы быстрее; гонки — локально `make check` (go test -race)
       - name: go test
-        run: go test -race ./...
+        run: go test ./...
 
       - name: govulncheck (уязвимости в Go-библиотеках, решение 26)
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
@@ -117,15 +121,17 @@ jobs:
 
   docker:
     name: Docker-образ собирается
+    # самая долгая сборка (фронт + Go без кэша) — только при попадании в main; в PR не гоняем, локально — make up
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - name: docker build
         run: docker build -t birthday:ci .
-      - name: в образе есть миграции и нет .env
+      - name: в образе есть миграции, бинарник и сайт, нет .env
         run: |
-          docker run --rm --entrypoint sh birthday:ci -c 'test -d /app/migrations && test -f /app/svc && test ! -e /app/.env'
+          docker run --rm --entrypoint sh birthday:ci -c 'test -d /app/migrations && test -f /app/svc && test -f /app/web-dist/index.html && test ! -e /app/.env'
 
   web:
     name: Фронт — eslint и типы
@@ -151,7 +157,7 @@ jobs:
       - name: зависимости строго по lockfile
         run: pnpm install --frozen-lockfile
 
-      - name: eslint (src/legacy не проверяем — старые экраны до переноса)
+      - name: eslint
         run: pnpm lint
 
       - name: типы (vue-tsc)
